@@ -15,7 +15,10 @@ if has('vim_starting')
   if &compatible | set nocompatible | endif
 endif
 
-" Load user-specific settings if file exists
+" Load user-specific settings if file exists.
+" This runs before ~/.vim/plugin/*.vim, so anything set here (g:rulers,
+" g:clangd_args, g:copilot_node_command, g:lsp_format_on_save, ...) is picked
+" up by the extension configs below.
 if filereadable(expand('$HOME/.vim_profile'))
   execute 'source' fnameescape(expand('$HOME/.vim_profile'))
 endif
@@ -40,10 +43,21 @@ set fileformats=unix,dos,mac
 filetype plugin indent on
 syntax enable
 
-" Indentation (optimized for C++)
+" Indentation.
+" NOTE: 'cindent'/'smartindent' are deliberately NOT set globally -- they are
+" C-specific, fight with the filetype indent scripts for python/yaml/vim, and
+" 'smartindent' is superseded by them anyway. See after/ftplugin/c.vim.
 set autoindent
-set cindent
-set smartindent
+set expandtab
+set shiftwidth=4
+set tabstop=8
+set softtabstop=-1                    " follow 'shiftwidth'
+set shiftround
+set smarttab
+
+nnoremap <silent> <leader>t2 :setlocal shiftwidth=2 softtabstop=-1<cr>
+nnoremap <silent> <leader>t4 :setlocal shiftwidth=4 softtabstop=-1<cr>
+nnoremap <silent> <leader>t8 :setlocal shiftwidth=8 softtabstop=-1<cr>
 
 " Line display and navigation
 set number
@@ -74,6 +88,7 @@ set nojoinspaces
 set backspace=indent,eol,start
 set showmatch
 set matchtime=2
+set listchars=tab:>\ ,nbsp:~,extends:>,precedes:<,trail:.
 
 " auto-formatting
 set formatoptions=tcqrn1
@@ -111,10 +126,17 @@ if &term =~? '256color'
 endif
 
 " True color support
-if exists('+termguicolors') && $TERM_PROGRAM !=# 'Apple_Terminal' && $USER isnot# 'root'
+if exists('+termguicolors') && $TERM_PROGRAM !=# 'Apple_Terminal' && $USER !=# 'root'
   let &t_8f = "\<esc>[38;2;%lu;%lu;%lum"
   let &t_8b = "\<esc>[48;2;%lu;%lu;%lum"
   set termguicolors
+endif
+
+" Cursor shape per mode (xterm-compatible terminals)
+if !has('gui_running') && !has('nvim')
+  let &t_SI = "\<esc>[5 q"
+  let &t_SR = "\<esc>[4 q"
+  let &t_EI = "\<esc>[1 q"
 endif
 
 " Buffer and tab behavior
@@ -123,7 +145,7 @@ set showtabline=2
 set laststatus=2
 set cmdheight=1
 set ruler
-set showmode
+set noshowmode                        " the statusline already shows it
 
 " Window spliting
 set splitright
@@ -133,6 +155,7 @@ set splitbelow
 set noerrorbells
 set novisualbell
 set t_vb=
+if exists('+belloff') | set belloff=all | endif
 
 " --------
 " Features
@@ -141,14 +164,18 @@ set t_vb=
 set history=500
 
 " Command line completion
+set wildmenu
 set wildmode=longest:full,full
+if has('patch-8.2.4325') | set wildoptions+=pum | endif
 let s:wild_ignore = [
       \ '*/.svn', '*/.git', '*/.hg',
       \ '*.o', '*.obj', '*.exe', '*.dll', '*.so', '*.dylib',
+      \ '*.a', '*.lib', '*.d', '*.gch', '*.pch',
       \ '*.pyc', '*.pyo', '*.class', '*.jar',
       \ '*.swp', '*.swo', '*~',
       \ '*.png', '*.jpg', '*.jpeg', '*.gif', '*.bmp', '*.ico',
       \ '*/node_modules', '*/__pycache__',
+      \ '*/build/*', '*/cmake-build-*/*', '*/.cache/*',
       \ ]
 if exists('g:wild_ignore')
   call extend(s:wild_ignore, g:wild_ignore)
@@ -156,11 +183,36 @@ endif
 silent execute 'set wildignore+=' . join(uniq(sort(s:wild_ignore)), ',')
 unlet s:wild_ignore
 
+" Insert-mode completion.
+" 'noinsert'/'noselect' keep asyncomplete from mangling the typed text;
+" 'popup' shows the documentation in a floating window instead of a preview
+" split.
+set completeopt=menuone,noinsert,noselect
+if has('patch-8.1.1880')
+  set completeopt+=popup
+  set completepopup=height:12,width:70,border:off,align:menu
+else
+  set completeopt+=preview
+endif
+set pumheight=15
+set shortmess+=c                      " no "match 1 of N" spam from completion
+set shortmess+=I
+
+" Signs share the number column so the text never shifts when a diagnostic
+" appears (see plugin/lsp.vim for the per-buffer part).
+if has('patch-8.1.1564')
+  set signcolumn=number
+else
+  set signcolumn=no
+endif
+
 " File handling
 set autoread
 set autowrite
 set lazyredraw
 set magic
+set synmaxcol=500                     " long generated C++ lines kill syntax
+if exists('&ttyfast') | set ttyfast | endif
 
 " Backup and swap files
 set nobackup
@@ -173,7 +225,8 @@ if has('persistent_undo')
         \ !empty($XDG_CACHE_HOME) ? expand('$XDG_CACHE_HOME/vim') :
         \ has('win32unix') && !empty($TEMP) ? expand('$TEMP/vim') :
         \ expand('$HOME/.cache/vim')
-  execute 'set undodir=' . expand(fnamemodify(s:cache_dir, ':r') . '/undo')
+  let g:vim_cache_dir = fnamemodify(s:cache_dir, ':r')
+  execute 'set undodir=' . expand(g:vim_cache_dir . '/undo')
   if !isdirectory(&undodir)
     call mkdir(&undodir, 'p')
   endif
@@ -212,7 +265,12 @@ if has('mouse_sgr') | set ttymouse=sgr | endif
 " Diff options
 if has('patch-8.1.0360')
   set diffopt+=internal,algorithm:patience
+  set diffopt+=indent-heuristic
 endif
+set diffopt+=iwhite
+
+" Tags: search upward from the file, then the current directory
+set tags=./tags;,tags
 
 " Grep configuration
 if executable('rg')
@@ -227,20 +285,14 @@ endif
 " Extensions
 " ----------
 
-" Disable Lua acceleration in vim-lsp (Lua 5.5 is incompatible with Vim's Lua interface)
-let g:lsp_use_lua = 0
+" Package configuration lives in plugin/*.vim (runs before pack/*/start) and
+" after/plugin/*.vim (runs after).  Nothing that touches a plugin's autoload
+" functions -- 'colorscheme' included -- may live in this file, because
+" pack/*/start is not on 'runtimepath' yet while the vimrc is sourced.
 
-try
-  set background=dark
-  silent! colorscheme catppuccin_mocha
-catch /^Vim\%((\a\+)\)\=:E185/
-  " Fallback to default colorscheme if catppuccin is not available
-  colorscheme default
-endtry
-
-let g:lightline = {
-      \ 'colorscheme': 'catppuccin_mocha',
-      \ }
+" Disable the built-in netrw banner; the file explorer plugin takes over
+let g:netrw_banner = 0
+let g:netrw_liststyle = 3
 
 " Load end user-specific settings if file exists
 if filereadable(expand('$HOME/.vim_after'))
