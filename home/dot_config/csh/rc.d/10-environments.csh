@@ -1,28 +1,19 @@
 #!/bin/csh -f
-# -*- mode: csh; tab-width: 8; indent-tabs-mode: t -*- ;; Emacs
-# vi: set filetype=csh tabstop=8 shiftwidth=8 noexpandtab :: Vi/ViM
 
 onintr -
 if (! $?prompt ) goto end
 
-if (! $?MANPATH ) then
-	if ( -r /usr/share/man ) then
-		if ( -r /usr/local/share/man ) then
-			setenv MANPATH /usr/local/share/man:/usr/share/man
+# Set up the MANPATH environment variable to include local man directories
+foreach _man_dir ( /opt/local/share/man "$home/.local/share/man" )
+	if ( -d "${_man_dir}" && -r "${_man_dir}" ) then
+		if ( $?MANPATH ) then
+			setenv MANPATH "${_man_dir}:$MANPATH"
 		else
-			setenv MANPATH /usr/share/man
+			setenv MANPATH "${_man_dir}:"
 		endif
 	endif
-endif
-
-# MacPorts
-if ( -r /opt/local/share/man ) then
-	if (! $?MANPATH ) then
-		setenv MANPATH /opt/local/share/man:$MANPATH
-	else
-		setenv MANPATH /opt/local/share/man
-	endif
-endif
+end
+unset _man_dir
 
 if ( $uid == 0 ) then
 	setenv LESSHISTFILE -

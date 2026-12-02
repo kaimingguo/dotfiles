@@ -1,6 +1,4 @@
 #!/bin/csh -f
-# -*- mode: csh; tab-width: 8; indent-tabs-mode: t -*- ;; Emacs
-# vi: set filetype=csh tabstop=8 shiftwidth=8 noexpandtab :: Vi/ViM
 
 if ( $?ANDROID_HOME ) then
 	if ( $?ANDROID_NDK ) then
@@ -17,9 +15,9 @@ if ( $?ANDROID_HOME ) then
 	unset _bin
 endif
 
-if ( $?JAVA_HOME ) then
-	if ( -d "$JAVA_HOME/bin" && "$path" !~ *"$JAVA_HOME/bin"* ) then
-		set path = ( $JAVA_HOME/bin $path )
+if ( $?DOTNET_ROOT ) then
+	if ( -d "$DOTNET_ROOT" && "$path" !~ *"$DOTNET_ROOT"* ) then
+		set path = ( $DOTNET_ROOT $path )
 	endif
 endif
 
@@ -29,20 +27,29 @@ if ( $?FLUTTER_HOME ) then
 	endif
 endif
 
-if ( $?DOTNET_ROOT ) then
-	if ( -d "$DOTNET_ROOT" && "$path" !~ *"$DOTNET_ROOT"* ) then
-		set path = ( $DOTNET_ROOT $path )
+if ( $?JAVA_HOME ) then
+	if ( -d "$JAVA_HOME/bin" && "$path" !~ *"$JAVA_HOME/bin"* ) then
+		set path = ( $JAVA_HOME/bin $path )
 	endif
 endif
 
-if ( -e `where go` ) then
+foreach _tool_bin ( $home/.jbang/bin $home/.yarn/bin $home/.pub-cache/bin )
+	if ( -d "${_tool_bin}" && "$path" !~ *"${_tool_bin}"* ) then
+		set path = ( ${_tool_bin} $path )
+	endif
+end
+unset _tool_bin
+
+# Go
+if ( "`where go`" != "" ) then
 	set _go_bin = ( `go env GOPATH`/bin )
 	if ( ! -d "${_go_bin}" ) mkdir -p ${_go_bin}
 	if ( "$path" !~ *"${_go_bin}"* ) set path = ( ${_go_bin} $path )
 	unset _go_bin
 endif
 
-if ( -e `where python` ) then
+# Python
+if ( "`where python`" != "" ) then
 	set _base_bin = "`python -m site --user-base`/bin"
 	if ( -d "${_base_bin}" && "$path" !~ *"${_base_bin}"* ) then
 		set path = ( ${_base_bin} $path )
@@ -50,21 +57,9 @@ if ( -e `where python` ) then
 	unset _base_bin
 endif
 
-foreach _tool_bin ( $home/.jbang/bin $home/.yarn/bin $home/.cargo/bin $home/.pub-cache/bin )
-	if ( -d "${_tool_bin}" && "$path" !~ *"${_tool_bin}"* ) then
-		set path = ( ${_tool_bin} $path )
-	endif
-end
-unset _tool_bin
-
 # Rust / Cargo
 if ( -e "$home/.cargo/env.tcsh" ) then
 	source "$home/.cargo/env.tcsh"
-endif
-
-# Antigravity IDE
-if ( -d "$home/.antigravity-ide/antigravity-ide/bin" && "$path" !~ *"$home/.antigravity-ide/antigravity-ide/bin"* ) then
-	set path = ( $path $home/.antigravity-ide/antigravity-ide/bin )
 endif
 
 # User private bins last so they take precedence (prepended).

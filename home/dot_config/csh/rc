@@ -12,7 +12,7 @@ alias md	mkdir -p
 alias rd 	rmdir
 alias cd	pushd
 
-if ( -e `where vim` ) then
+if ( "`where vim`" != "" ) then
 	alias vi vim
 endif
 

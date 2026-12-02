@@ -1,20 +1,21 @@
 #!/bin/csh -f
-# -*- mode: csh; tab-width: 8; indent-tabs-mode: t -*- ;; Emacs
-# vi: set filetype=csh tabstop=8 shiftwidth=8 noexpandtab :: Vi/ViM
 
 onintr -
 if (! $?prompt ) goto end
-if (! -e `where gpg` ) goto end
 
-setenv GPG_TTY 	`tty`
+# Set GPG_TTY to the current terminal. This is required for pinentry to work correctly.
+if (! $?GPG_TTY ) then
+	setenv GPG_TTY `tty`
+endif
 
 # Route SSH auth through gpg-agent unless another agent claimed the socket.
-if ( ! $?SSH_AUTH_SOCK ) then
+if (! $?SSH_AUTH_SOCK ) then
 	if ( -e `where gpgconf` ) then
 		setenv SSH_AUTH_SOCK `gpgconf --list-dirs agent-ssh-socket`
 	endif
 endif
 
+# Update the tty in gpg-agent. This is required for pinentry to work correctly.
 if ( -e `where gpg-connect-agent` ) then
 	gpg-connect-agent updatestartuptty /bye >& /dev/null
 endif
