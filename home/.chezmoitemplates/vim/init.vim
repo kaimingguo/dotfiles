@@ -17,8 +17,8 @@ endif
 
 " Load user-specific settings if file exists.
 " This runs before ~/.vim/plugin/*.vim, so anything set here (g:rulers,
-" g:clangd_args, g:copilot_node_command, g:lsp_format_on_save, ...) is picked
-" up by the extension configs below.
+" g:copilot_node_command, g:agentcli_position, ...) is picked up by the
+" extension configs below.
 if filereadable(expand('$HOME/.vim_profile'))
   execute 'source' fnameescape(expand('$HOME/.vim_profile'))
 endif
@@ -113,9 +113,9 @@ if has('gui_running')
   elseif has('win16') || has('win32')
     silent! set guifont=JetBrains_Mono:h12,IBM_Plex_Mono:h12,Microsoft_JhengHei:h12,Hack:h12
   elseif has('gui_gtk')
-    silent! set guifont=JetBrains\ Mono \12,IBM\ Plex\ Mono \12,Noto\ Sans\ CJK\ TC\ 12,Hack\ 12
+    silent! set guifont=JetBrains\ Mono\ 12,IBM\ Plex\ Mono\ 12,Noto\ Sans\ CJK\ TC\ 12,Hack\ 12
   elseif has('unix')
-    silent! set guifont=Monospace \12,Noto\ Sans\ CJK\ TC\ 12
+    silent! set guifont=Monospace\ 12,Noto\ Sans\ CJK\ TC\ 12
   endif
 endif
 
@@ -186,11 +186,9 @@ endif
 silent execute 'set wildignore+=' . join(uniq(sort(s:wild_ignore)), ',')
 unlet s:wild_ignore
 
-" Insert-mode completion.
-" 'noinsert'/'noselect' keep asyncomplete from mangling the typed text;
-" 'popup' shows the documentation in a floating window instead of a preview
-" split.
-set completeopt=menuone,noinsert,noselect
+" Insert-mode completion (built-in <C-n>/<C-p>, <C-x> modes).
+" 'popup' shows extra info in a floating window instead of a preview split.
+set completeopt=menuone
 if has('patch-8.1.1880')
   set completeopt+=popup
   set completepopup=height:12,width:70,border:off,align:menu
@@ -200,14 +198,6 @@ endif
 set pumheight=15
 set shortmess+=c                      " no "match 1 of N" spam from completion
 set shortmess+=I
-
-" Signs share the number column so the text never shifts when a diagnostic
-" appears (see plugin/lsp.vim for the per-buffer part).
-if has('patch-8.1.1564')
-  set signcolumn=number
-else
-  set signcolumn=no
-endif
 
 " File handling
 set autoread
@@ -222,8 +212,7 @@ set nobackup
 set noswapfile
 set nowritebackup
 
-" Cache directory, shared by undofile, the LSP logs and the language server
-" installs.  Override from ~/.vim_profile with: let g:vim_cache_dir = '...'
+" Cache directory for undo files.  Override from ~/.vim_profile with: let g:vim_cache_dir = '...'
 "
 " NOTE: string-concatenate the environment variables instead of
 " expand('$VAR/...') -- expand() collapses the whole string to "" when $VAR is
@@ -316,19 +305,6 @@ elseif executable('ag')
   set grepprg=ag\ --nogroup\ --nocolor\ --vimgrep
   set grepformat=%f:%l:%c:%m
 endif
-
-" ---------------------------------------------------------------------------
-" Extensions
-" ---------------------------------------------------------------------------
-
-" Package configuration lives in plugin/*.vim (runs before pack/*/start) and
-" after/plugin/*.vim (runs after).  Nothing that touches a plugin's autoload
-" functions -- 'colorscheme' included -- may live in this file, because
-" pack/*/start is not on 'runtimepath' yet while the vimrc is sourced.
-
-" Disable the built-in netrw banner; the file explorer plugin takes over
-let g:netrw_banner = 0
-let g:netrw_liststyle = 3
 
 " ---------------------------------------------------------------------------
 " Finalization

@@ -54,12 +54,12 @@ nnoremap gO O<esc>j
 
 ""
 " Move visual block
-vnoremap <silent> J :m '>+1<cr>gv=gv'
-vnoremap <silent> K :m '<-2<cr>gv=gv'
+vnoremap <silent> J :m '>+1<cr>gv=gv
+vnoremap <silent> K :m '<-2<cr>gv=gv
 
 ""
 " Inserts the path of the currently edited file into a command
-cnoremap <C-p> <C-r>=expand('%:p:%h') . '/'<cr>
+cnoremap <C-p> <C-r>=expand('%:p:h') . '/'<cr>
 
 ""
 " Clear current search highlight
@@ -80,11 +80,11 @@ noremap <leader>h *<C-o>
 
 ""
 " Swap windows
-nnoremap <silent>sx :wincmd x<cr>
+nnoremap <silent> <leader>sx :wincmd x<cr>
 
 ""
 " Equal size windows
-nnoremap <silent>s= :wincmd =<cr>
+nnoremap <silent> <leader>s= :wincmd =<cr>
 
 ""
 " Do not move on *
@@ -99,24 +99,57 @@ nnoremap [q :cprevious<cr>
 nnoremap ]q :cnext<cr>
 nnoremap [Q :cfirst<cr>
 nnoremap ]Q :clast<cr>
-nnoremap [l :lnext<cr>
-nnoremap ]l :lprevious<cr>
-nnoremap [b :bnext<cr>
-nnoremap ]b :bprevious<cr>
+nnoremap [l :lprevious<cr>
+nnoremap ]l :lnext<cr>
+nnoremap [b :bprevious<cr>
+nnoremap ]b :bnext<cr>
 nnoremap [B :bfirst<cr>
 nnoremap ]B :blast<cr>
-nnoremap [t :tabnext<cr>
-nnoremap ]t :tabprevious<cr>
+nnoremap [t :tabprevious<cr>
+nnoremap ]t :tabnext<cr>
 nnoremap [T :tabfirst<cr>
 nnoremap ]T :tablast<cr>
 
 nnoremap <leader>e :edit<space>
-nnoremap <leader><S-e> :tabedit<space>
+nnoremap <leader>E :tabedit<space>
 noremap <leader>t :edit <C-r>=expand('%:p:h') . '/'<cr>
 noremap <leader><S-t> :tabedit <C-r>=expand('%:p:h') . '/'<cr>
 
+""
+" Open Claude Code / Codex: lowercase = g:ai_cli_position (right by default),
+" uppercase = the other side (bottom by default)
+nnoremap <silent> <leader>ac :Claude<cr>
+nnoremap <silent> <leader>aC :Claude!<cr>
+nnoremap <silent> <leader>ax :Codex<cr>
+nnoremap <silent> <leader>aX :Codex!<cr>
+
+""
+" Add the current file (normal) or the selected lines (visual) to the most
+" recently used AI session, starting one if needed
+nnoremap <silent> <leader>aa :AiAdd<cr>
+xnoremap <silent> <leader>aa :AiAdd<cr>
+
+""
+" Resume the most recently used AI tool's last conversation / pick from a list
+nnoremap <silent> <leader>ar :AiResume<cr>
+nnoremap <silent> <leader>aR :AiResume!<cr>
+
 noremap <silent> <leader>x :Bclose<cr>
 noremap <silent> <leader><S-x> :tabclose<cr>
+
+""
+" Walk the completion menu with <Tab>/<S-Tab> and <C-j>/<C-k>
+if !has('vsvim')
+  inoremap <silent><expr> <Tab> pumvisible() ? "\<C-n>" : "\<Tab>"
+  inoremap <expr> <S-Tab> pumvisible() ? "\<C-p>" : "\<C-h>"
+  inoremap <expr> <C-j> ("\<C-n>")
+  inoremap <expr> <C-k> ("\<C-p>")
+endif
+
+""
+" Copilot: accept the suggestion (g:copilot_no_tab_map is set in
+" plugin/extensions.vim)
+imap <silent><script><expr> <C-l> copilot#Accept("\<C-l>")
 
 ""
 " Type 'dts' in insert mode to expand to datastamp.

@@ -1,32 +1,30 @@
 " -*- mode: vim; tab-width = 2; indent-tabs-mode: nil; -*- ;; Emacs
 " vi: set ft=vim ts=2 sts=2 sw=2 et: ;; Vi/ViM
 
-" vint: -ProhibitAbbreviationOption
-let s:save_cpo = &cpo
-set cpo&vim
-" vint: +ProhibitAbbreviationOption
+command! Bclose call buffer#Close()
 
-function! s:BufClose(...) abort
-  let l:current_buf_num = bufnr('%')
-  let l:alternate_buf_num = bufnr('#')
+""
+" Agent CLIs (see autoload/agentcli.vim).
+" :Claude [args] opens at g:agentcli_position; :Claude! at the other side.
+" Arguments are passed to the shell as typed.
+command! -bang -nargs=* Claude
+      \ call agentcli#Open('claude', agentcli#Position(<bang>0), <q-args>)
+command! -bang -nargs=* Codex
+      \ call agentcli#Open('codex', agentcli#Position(<bang>0), <q-args>)
+command! -bang -nargs=* Agy
+      \ call agentcli#Open('agy', agentcli#Position(<bang>0), <q-args>)
 
-  if buflisted(l:alternate_buf_num)
-    buffer #
-  else
-    bnext
-  endif
+" Add the file (or the given line range) to the session, starting one if
+" needed. :AiAdd uses the most recently used CLI.
+command! -range=0 ClaudeAdd
+      \ call agentcli#Add('claude', <range>, <line1>, <line2>)
+command! -range=0 CodexAdd
+      \ call agentcli#Add('codex', <range>, <line1>, <line2>)
+command! -range=0 AiAdd
+      \ call agentcli#Add('', <range>, <line1>, <line2>)
 
-  if bufnr('%') is# l:current_buf_num
-    new
-  endif
-
-  if buflisted(l:current_buf_num)
-    execute('bdelete! ' . l:current_buf_num)
-  endif
-endfunction
-command! Bclose call <sid>BufClose()
-
-" vint: -ProhibitAbbreviationOption
-let &cpo = s:save_cpo
-unlet s:save_cpo
-" vint: +ProhibitAbbreviationOption
+" Resume the most recent conversation; with ! pick one from a list.
+" :AiResume uses the most recently used CLI.
+command! -bang ClaudeResume call agentcli#Resume('claude', <bang>0)
+command! -bang CodexResume call agentcli#Resume('codex', <bang>0)
+command! -bang AiResume call agentcli#Resume('', <bang>0)
