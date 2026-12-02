@@ -116,7 +116,14 @@ noremap <leader>t :edit <C-r>=expand('%:p:h') . '/'<cr>
 noremap <leader><S-t> :tabedit <C-r>=expand('%:p:h') . '/'<cr>
 
 ""
-" Open Claude Code / Codex: lowercase = g:ai_cli_position (right by default),
+" Switch the buffer's indent width. (Not <leader>t2 etc.: with 'notimeout'
+" any mapping that extends <leader>t would make <leader>t wait forever.)
+nnoremap <silent> <leader>i2 :setlocal shiftwidth=2 softtabstop=-1<cr>
+nnoremap <silent> <leader>i4 :setlocal shiftwidth=4 softtabstop=-1<cr>
+nnoremap <silent> <leader>i8 :setlocal shiftwidth=8 softtabstop=-1<cr>
+
+""
+" Open Claude Code / Codex: lowercase = g:agentcli_position (right by default),
 " uppercase = the other side (bottom by default)
 nnoremap <silent> <leader>ac :Claude<cr>
 nnoremap <silent> <leader>aC :Claude!<cr>
@@ -136,6 +143,30 @@ nnoremap <silent> <leader>aR :AiResume!<cr>
 
 noremap <silent> <leader>x :Bclose<cr>
 noremap <silent> <leader><S-x> :tabclose<cr>
+
+""
+" fzf.vim pickers (<leader>f...). In the list: Ctrl-T/X/V open in a
+" tab/split/vsplit, Ctrl-/ toggles the preview.
+nnoremap <silent> <leader>ff :Files<cr>
+nnoremap <silent> <leader>fg :GFiles?<cr>
+nnoremap <silent> <leader>fb :Buffers<cr>
+nnoremap <silent> <leader>fr :Rg<cr>
+nnoremap <silent> <leader>fw :Rg <C-r>=expand('<cword>')<cr><cr>
+nnoremap <silent> <leader>fl :BLines<cr>
+nnoremap <silent> <leader>fL :Lines<cr>
+nnoremap <silent> <leader>fh :History<cr>
+nnoremap <silent> <leader>f: :History:<cr>
+nnoremap <silent> <leader>f/ :History/<cr>
+nnoremap <silent> <leader>fc :Commands<cr>
+nnoremap <silent> <leader>fm :Marks<cr>
+nnoremap <silent> <leader>fH :Helptags<cr>
+nmap <leader>f<tab> <plug>(fzf-maps-n)
+xmap <leader>f<tab> <plug>(fzf-maps-x)
+
+""
+" Insert-mode completion with fzf: file paths and whole lines
+imap <C-x><C-f> <plug>(fzf-complete-path)
+imap <C-x><C-l> <plug>(fzf-complete-line)
 
 ""
 " Walk the completion menu with <Tab>/<S-Tab> and <C-j>/<C-k>

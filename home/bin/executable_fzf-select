@@ -1,0 +1,39 @@
+#!/bin/sh
+# fzf-select file|dir|history [QUERY...] — pick files (multi-select), one
+# directory, or one history entry (read from stdin) with the same commands and
+# options as the shell key bindings ($FZF_CTRL_T_*, $FZF_ALT_C_*,
+# $FZF_CTRL_R_OPTS), and print the selection one per line.
+# Used by the tcsh bindings and aliases (~/.config/csh/rc.d/51-fzf.csh).
+mode=${1:-file}
+[ $# -gt 0 ] && shift
+query=$*
+
+case $mode in
+file)
+	cmd=${FZF_CTRL_T_COMMAND:-}
+	opts="--multi --scheme=path ${FZF_CTRL_T_OPTS:-}"
+	walker=file,follow,hidden
+	;;
+dir)
+	cmd=${FZF_ALT_C_COMMAND:-}
+	opts="--no-multi --scheme=path ${FZF_ALT_C_OPTS:-}"
+	walker=dir,follow,hidden
+	;;
+history)
+	# stdin: oldest first; show newest first without duplicates or 'fh' itself
+	awk '{ l[NR] = $0 } END { for (i = NR; i > 0; i--) if (!s[l[i]]++ && l[i] !~ /^fh$/) print l[i] }' |
+		eval "fzf --no-multi --no-sort --scheme=history ${FZF_CTRL_R_OPTS:-} --query=\"\$query\""
+	exit
+	;;
+*)
+	echo "usage: fzf-select file|dir|history [QUERY...]" >&2
+	exit 2
+	;;
+esac
+
+# The *_OPTS variables hold shell-quoted words, hence eval
+if [ -n "$cmd" ]; then
+	eval "$cmd" | eval "fzf $opts --query=\"\$query\""
+else
+	eval "fzf --walker=$walker $opts --query=\"\$query\""
+fi

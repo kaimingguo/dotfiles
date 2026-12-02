@@ -1,0 +1,55 @@
+#!/bin/csh -f
+# -*- mode: csh; tab-width: 8; indent-tabs-mode: t -*- ;; Emacs
+# vi: set filetype=csh tabstop=8 shiftwidth=8 noexpandtab :: Vi/ViM
+
+# fzf for tcsh. Keep the commands in sync with ~/.config/fzf/fzf.bash.
+#
+# tcsh cannot insert a command's output into the line being edited, so the
+# key bindings work a little differently from bash:
+#   Ctrl-T  insert "`fzf-select file`" -- fzf runs when the line is executed
+#   Alt-C   cd into a directory picked with fzf            (same as: cdf)
+#   Ctrl-R  pick a history entry; press Up to edit/run it  (same as: fh)
+# Plus:
+#   ef [QUERY]   edit files picked with fzf in $EDITOR
+#   vg [DIR]     live ripgrep search, open the match in vim   (~/bin/vg)
+#   fkill [SIG]  kill processes picked with fzf               (~/bin/fkill)
+#
+# NB: '!' is history-expanded even inside single quotes in csh; write '\!'.
+
+onintr -
+if (! $?prompt ) goto end
+if (! -X fzf ) goto end
+
+# Default options (layout, --with-shell, ...) shared with bash, Vim and tmux
+if ( -r "$home/.config/fzf/fzfrc" ) then
+	setenv FZF_DEFAULT_OPTS_FILE "$home/.config/fzf/fzfrc"
+endif
+
+# File/directory lists: fd, else rg, else fzf's built-in walker
+if ( -X fd ) then
+	setenv FZF_DEFAULT_COMMAND	'fd --type f --hidden --follow --exclude .git'
+	setenv FZF_ALT_C_COMMAND	'fd --type d --hidden --follow --exclude .git'
+else if ( -X rg ) then
+	setenv FZF_DEFAULT_COMMAND	'rg --files --hidden --glob \!.git'
+endif
+if ( $?FZF_DEFAULT_COMMAND ) then
+	setenv FZF_CTRL_T_COMMAND	"$FZF_DEFAULT_COMMAND"
+endif
+
+# Previews (fzf-preview lives in ~/bin: bat/tree aware)
+setenv FZF_CTRL_T_OPTS	"--preview 'fzf-preview {}'"
+setenv FZF_ALT_C_OPTS	"--preview 'fzf-preview {}'"
+setenv FZF_CTRL_R_OPTS	"--preview 'echo {}' --preview-window down,3,hidden,wrap"
+
+alias ef	'set _fzf_sel = ( "`fzf-select file \!*`" ); if ( $#_fzf_sel ) ${EDITOR} $_fzf_sel:q; unset _fzf_sel'
+alias cdf	'set _fzf_sel = "`fzf-select dir \!*`"; if ( "$_fzf_sel" != "" ) cd "$_fzf_sel"; unset _fzf_sel'
+alias fh	'set _fzf_query = ( \!* ); source "$home/.config/csh/fzf-history.csh"'
+
+if ( $?tcsh ) then
+	bindkey -s '^T'	'"`fzf-select file`"'
+	bindkey -s '\ec'	'^E^Ucdf^M'
+	bindkey -s '^R'	'^E^Ufh^M'
+endif
+
+end:
+	onintr

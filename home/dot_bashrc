@@ -117,7 +117,7 @@ if [ -f "$HOME/.cargo/env" ] ; then
   . $HOME/.cargo/env
 fi
 
-# Antigravity IDE
-if [ -d "$HOME/.antigravity-ide/antigravity-ide/bin" ] ; then
-  export PATH="$HOME/.antigravity-ide/antigravity-ide/bin:$PATH"
+# fzf: key bindings (Ctrl-T, Ctrl-R, Alt-C), ** completion, shared options
+if [ -r "$HOME/.config/fzf/fzf.bash" ] ; then
+  . "$HOME/.config/fzf/fzf.bash"
 fi

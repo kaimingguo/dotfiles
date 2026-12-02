@@ -1,0 +1,14 @@
+#!/bin/sh
+# tmux-fzf-window — switch to any window of any session, picked with fzf
+# (preview: the window's visible content). Bound to prefix + F in tmux.conf,
+# where it runs inside a display-popup.
+set -eu
+target=$(
+	tmux list-windows -a -F '#{session_name}:#{window_index}	#{?window_active,*, } #{window_name}	#{pane_current_path}' |
+	fzf --with-shell='sh -c' --height=100% --no-border --delimiter='	' \
+	    --header='switch window' --nth=1,2 \
+	    --preview 'tmux capture-pane -ep -t {1}' \
+	    --preview-window 'right,60%,follow' |
+	cut -f1
+) || exit 0
+[ -n "$target" ] && tmux switch-client -t "$target"

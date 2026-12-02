@@ -4,39 +4,48 @@
 
 My dotfiles, managed with [chezmoi](https://github.com/twpayne/chezmoi).
 
-These configuration files work across macOS, Linux, WSL, Windows, and MSYS2,
-and adapt themselves per-machine using chezmoi's templating and feature tags
-(ephemeral, work, headless, personal).
+They work across macOS, Linux, WSL, Windows and MSYS2, and adapt themselves
+per machine through chezmoi templates and a few detected feature tags
+(`ephemeral`, `headless`, `runtime`).
 
 ## What's inside
 
-| Tool | Files |
-| ---- | ----- |
-| **Shells** | `bash` (`.bashrc`, `.profile`, `.bash_logout`), `csh`/`tcsh` (`.cshrc`, `.login`, `.config/csh/`) |
-| **Terminal** | `tmux` (`.tmux.conf`) |
-| **Editor** | `vim`/`nvim` (`.vim/`, `.vimrc`, `.config/nvim`) |
-| **Prompt** | [starship](https://starship.rs/) (`.config/starship.toml`) |
-| **Git** | `.config/git/` (config, work config, global ignore) |
-| **Tools** | [ripgrep](https://github.com/BurntSushi/ripgrep) (`.config/ripgrep/config`), `pycodestyle` |
+| Area | Tool | Files |
+| ---- | ---- | ----- |
+| Shells | `tcsh`/`csh` (login shell) | `.cshrc`, `.login`, `.config/csh/` |
+| | `bash` | `.bashrc`, `.profile`, `.bash_logout` |
+| Terminal | `tmux` | `.tmux.conf` |
+| Editor | `vim` (also used by `nvim`) | `.vim/`, `.vimrc`, `.config/nvim` → `.vim` |
+| Fuzzy finder | [fzf](https://github.com/junegunn/fzf) in shells, Vim and tmux | `.config/fzf/`, `bin/fzf-*` |
+| Prompt | [starship](https://starship.rs/) | `.config/starship.toml` |
+| Security | GnuPG / gpg-agent (also as SSH agent) | `.gnupg/` |
+| Tools | [ripgrep](https://github.com/BurntSushi/ripgrep), `pycodestyle` | `.config/ripgrep/config`, `.config/pycodestyle` |
+| Scripts | `vg`, `fkill`, `fzf-preview`, `fzf-select`, `tmux-fzf-window` | `bin/` |
+
+Recommended CLI tools (all optional, detected at runtime): `fzf`, `fd`, `rg`,
+`bat`, `tree` or `eza`, `starship`, `gpg`.
 
 ## Installation
 
-Install and apply the dotfiles in one command with the chezmoi one-line
-installer:
+Install and apply in one command with the chezmoi one-line installer:
 
 ```sh
 sh -c "$(curl -fsLS get.chezmoi.io)" -- init --apply kaimingguo
 ```
 
-If you already have chezmoi installed:
+If chezmoi is already installed:
 
 ```sh
 chezmoi init --apply kaimingguo
 ```
 
-On first run chezmoi will prompt for a few machine details (whether the
-machine is ephemeral or headless) and generate the local config at
-`~/.config/chezmoi/chezmoi.toml`.
+`init` generates `~/.config/chezmoi/chezmoi.toml` from
+`home/.chezmoi.toml.tmpl`; nothing is prompted, the machine type is detected.
+Re-run `chezmoi init` whenever that template changes.
+
+Machine-local settings and secrets (SDK paths, API tokens) go in
+`~/.config/csh/login`, which chezmoi creates once from a commented template
+and never overwrites.
 
 ## Daily use
 
@@ -46,18 +55,6 @@ chezmoi diff             # preview pending changes
 chezmoi apply            # apply changes to your home directory
 chezmoi update           # pull latest from the repo and apply
 ```
-
-## Structure
-
-Sources live under `home/` (see `.chezmoiroot`). Key pieces:
-
-- `.chezmoi.toml.tmpl` — generates per-machine config and feature tags.
-- `.chezmoidata/user.yaml` — user/git/github identity data used by templates.
-- `.chezmoiignore` — files ignored per OS and per work/personal machine.
-- `.chezmoitemplates/` — shared template snippets (e.g. starship, vim).
-- `dot_*` — files that map to `~/.*` (e.g. `dot_bashrc` → `~/.bashrc`).
-- `symlink_*` — files rendered as symlinks.
-- `AppData/`, `vimfiles/` — Windows-specific counterparts.
 
 ## License
 

@@ -46,7 +46,8 @@ syntax enable
 " Indentation.
 " NOTE: 'cindent'/'smartindent' are deliberately NOT set globally -- they are
 " C-specific, fight with the filetype indent scripts for python/yaml/vim, and
-" 'smartindent' is superseded by them anyway. See after/ftplugin/c.vim.
+" 'smartindent' is superseded by them anyway. C/C++ get 'cindent' from
+" $VIMRUNTIME/indent/c.vim (filetype indent on).
 set autoindent
 set expandtab
 set shiftwidth=4
@@ -54,10 +55,6 @@ set tabstop=8
 set softtabstop=-1                    " follow 'shiftwidth'
 set shiftround
 set smarttab
-
-nnoremap <silent> <leader>t2 :setlocal shiftwidth=2 softtabstop=-1<cr>
-nnoremap <silent> <leader>t4 :setlocal shiftwidth=4 softtabstop=-1<cr>
-nnoremap <silent> <leader>t8 :setlocal shiftwidth=8 softtabstop=-1<cr>
 
 " Line display and navigation
 set number

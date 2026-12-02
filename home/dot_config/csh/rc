@@ -3,18 +3,10 @@
 
 alias h		'history 25 \!* 25'
 alias j		jobs -l
-alias ls 	ls --color
-alias la	ls -aF
-alias lf	ls -FA
-alias ll	ls -lAF
 
 alias md	mkdir -p
-alias rd 	rmdir
+alias rd	rmdir
 alias cd	pushd
-
-if ( "`where vim`" != "" ) then
-	alias vi vim
-endif
 
 # These are normally set through /etc/login.conf.  You may override them here
 # if wanted.
@@ -22,10 +14,18 @@ endif
 # A righteous umask
 # umask 22
 
-setenv	EDITOR	vi
-setenv 	VISUAL 	${EDITOR}
+# -X (tcsh): command exists in $path, without forking a subshell like
+# `where`/`which` would.
+if ( -X vim ) then
+	alias vi	vim
+	setenv	EDITOR	vim
+else
+	setenv	EDITOR	vi
+endif
+setenv	VISUAL	"$EDITOR"
 setenv	PAGER	less
-setenv 	BLOCKSIZE M
+setenv	LESS	-R
+setenv	BLOCKSIZE M
 
 if ( $?prompt ) then
 	# An interactive shell -- set some stuff up
@@ -34,11 +34,15 @@ if ( $?prompt ) then
 
 	set filec
 	set history = 1000
-	set savehist = (1000 merge)
+	# merge: combine with other shells' history on exit; lock: do it safely
+	# when several shells exit at once
+	set savehist = (1000 merge lock)
+	set histdup = erase
 	set autolist = ambiguous
 	# Use history to aid expansion
 	set autoexpand
 	set autorehash
+	set listjobs = long
 	#set mail = (/var/mail/$USER)
 	if ( $?tcsh ) then
 		set pushdsilent

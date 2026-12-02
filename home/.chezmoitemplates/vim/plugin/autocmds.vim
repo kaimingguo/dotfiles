@@ -20,6 +20,17 @@ if has('autocmd')
     " Leave paste mode when leaving insert mode
     autocmd InsertLeave * set nopaste
   augroup END
+
+  " Files changed outside Vim (see autoload/diskchange.vim): reload unmodified
+  " buffers; for modified ones warn, and make :w show a diff to merge.
+  augroup auto_disk_change
+    autocmd!
+    autocmd FocusGained,BufEnter,CursorHold,CursorHoldI * call diskchange#Check()
+    autocmd FileChangedShell * call diskchange#OnChange()
+    autocmd BufWritePre * call diskchange#BeforeWrite()
+    " Reloading (:e!) resolves the conflict in favour of the disk version
+    autocmd BufReadPost * unlet! b:diskchange_conflict
+  augroup END
 endif
 
 " vint: -ProhibitAbbreviationOption

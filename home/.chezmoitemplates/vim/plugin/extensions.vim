@@ -37,6 +37,42 @@ augroup END
 " completion menu
 let g:copilot_no_tab_map = v:true
 
+" ------------------------------------------------------------------------------
+" FZF
+" ------------------------------------------------------------------------------
+
+" A Vim started outside a shell (GUI, Dock, ...) misses the shell's fzf setup;
+" fill in the shared defaults (~/.config/fzf/fzfrc) so :Files & co. behave
+" the same as Ctrl-T in the shell.
+if empty($FZF_DEFAULT_OPTS_FILE) && filereadable($HOME . '/.config/fzf/fzfrc')
+  let $FZF_DEFAULT_OPTS_FILE = $HOME . '/.config/fzf/fzfrc'
+endif
+if empty($FZF_DEFAULT_COMMAND) && executable('fd')
+  let $FZF_DEFAULT_COMMAND = 'fd --type f --hidden --follow --exclude .git'
+endif
+
+" Inside tmux open in a tmux popup, otherwise in a Vim popup window
+if !has('gui_running') && !empty($TMUX)
+  let g:fzf_layout = {'tmux': '90%,80%'}
+else
+  let g:fzf_layout = {'window': {'width': 0.9, 'height': 0.8}}
+endif
+
+" Open the selection in a tab/split instead of the current window
+let g:fzf_action = {
+      \ 'ctrl-t': 'tab split',
+      \ 'ctrl-x': 'split',
+      \ 'ctrl-v': 'vsplit',
+      \ }
+
+" Per-command query history: Ctrl-N/Ctrl-P walk it
+let g:fzf_history_dir = get(g:, 'vim_cache_dir', $HOME . '/.cache/vim') . '/fzf-history'
+
+" fzf.vim: preview on the right, or above when the window is narrow;
+" Ctrl-/ toggles it
+let g:fzf_vim = get(g:, 'fzf_vim', {})
+let g:fzf_vim.preview_window = ['right,50%,<70(up,40%)', 'ctrl-/']
+
 " vint: -ProhibitAbbreviationOption
 let &cpo = s:save_cpo
 unlet s:save_cpo

@@ -6,7 +6,7 @@ onintr -
 if (! $?prompt ) goto end
 
 # Starship prompt (overrides the basic prompt above when present).
-if ( -e `where starship` ) then
+if ( -X starship ) then
 	eval `starship init tcsh --print-full-init`
 endif
 

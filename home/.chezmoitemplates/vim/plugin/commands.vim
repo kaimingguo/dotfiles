@@ -3,6 +3,9 @@
 
 command! Bclose call buffer#Close()
 
+" Diff the buffer against the file on disk (merge with do/dp, then :w!)
+command! DiffDisk call diskchange#Diff()
+
 ""
 " Agent CLIs (see autoload/agentcli.vim).
 " :Claude [args] opens at g:agentcli_position; :Claude! at the other side.
