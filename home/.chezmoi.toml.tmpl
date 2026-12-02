@@ -1,28 +1,23 @@
 {{/* boolean feature tags */}}
-{{- $ephemeral := false -}}{{/* true if this machine is ephemeral, e.g. a cloud or VM instance */}}
-{{- $work := false -}}{{/* true if this machine is a work machine */}}
-{{- $headless := false -}}{{/* true if this machine does not have a screen and keyboard */}}
-{{- $personal := false -}}{{/* true if this machine should have personal secrets */}}
+{{- $ephemeral := false -}}{{/* ephemeral means the system is a temporary environment, such as a container or VM */}}
+{{- $headless := false -}}{{/* headless means the system has no GUI */}}
+{{- $runtime := "native" -}}{{/* runtime is the runtime environment, such as native, wsl, or msys2 */}}
 {{- "" -}}
 
-{{- $osId := .chezmoi.os -}}
-{{- if and (eq .chezmoi.os "linux") (.chezmoi.kernel.osrelease | lower | contains "microsoft") -}}
-{{-   $osId = "wsl" -}}
+{{/* detect ephemeral and headless environments */}}
+{{- if and (eq .chezmoi.os "linux") (contains "microsoft" (lower .chezmoi.kernel.osrelease)) -}}
+{{-   $runtime = "wsl" -}}
+{{-   $headless = true -}}
 {{- end -}}
 {{- if and (eq .chezmoi.os "windows") (env "MSYSTEM") -}}
-{{-   $osId = "msys2" -}}
+{{-   $runtime = "msys2" -}}
+{{-   $headless = true -}}
 {{- end -}}
 
 {{/* detect GitHub codespaces, VSCode remote containers, Docker containers, Multipass VMs, and Vagrant boxes */}}
 {{- if or (env "CODESPACES") (env "REMOTE_CONTAINERS_IPC") (eq .chezmoi.username "root" "ubuntu" "vagrant" "vscode") -}}
 {{-   $ephemeral = true -}}
 {{-   $headless = true -}}
-{{- end -}}
-
-{{/* work around unreliable hostname on darwin */}}
-{{- $hostname := .chezmoi.hostname -}}
-{{- if eq .chezmoi.os "darwin" -}}
-{{-   $hostname := output "scutil" "--get" "LocalHostName" | trim -}}
 {{- end -}}
 
 {{- if stat "/proc/1/cgroup" -}}
@@ -34,14 +29,10 @@
 {{-   end -}}
 {{- end -}}
 
-{{- if not $ephemeral -}}
-{{-   if stdinIsATTY -}}
-{{-     $ephemeral = promptBoolOnce . "ephemeral" "ephemeral" -}}
-{{-     $headless = promptBoolOnce . "headless" "headless" -}}
-{{-   else -}}
-{{-     $ephemeral = true -}}
-{{-     $headless = true -}}
-{{-   end -}}
+{{/* work around unreliable hostname on darwin */}}
+{{- $hostname := .chezmoi.hostname -}}
+{{- if eq .chezmoi.os "darwin" -}}
+{{-   $hostname := output "scutil" "--get" "LocalHostName" | trim -}}
 {{- end -}}
 
 {{- $vimPackDir := ".vim/pack" -}}
@@ -51,16 +42,19 @@
 
 [data]
   ephemeral = {{ $ephemeral }}
-  work = {{ $work }}
   headless = {{ $headless }}
   hostname = {{ $hostname | quote }}
-  personal = {{ $personal }}
-  osId = {{ $osId | quote }}
+  runtime = {{ $runtime | quote }}
   vimPackDir = {{ $vimPackDir | quote }}
 
 {{- if lookPath "podman" }}
 [docker]
   command = "podman"
+{{- end }}
+
+{{- if lookPath "vimdiff" }}
+[diff]
+  command = "vimdiff"
 {{- end }}
 
 [github]
