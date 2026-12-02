@@ -45,11 +45,26 @@ The same pattern produces `~/.config/starship.toml` and the Windows
 
 ### Platform split
 
-| Target | macOS / Linux / WSL | Windows |
-| ------ | :-----------------: | :-----: |
-| shells (`.cshrc`, `.bashrc`, …), `.tmux.conf`, `.config/`, `.gnupg/`, `bin/` | ✓ | — |
-| Vim | `~/.vim`, `~/.vimrc` | `~/vimfiles`, `~/_vimrc` |
-| starship | `~/.config/starship.toml` | `AppData/Local/starship.toml` |
+`.chezmoiignore` selects what each machine gets:
+
+| Target | macOS / Linux / WSL | Windows native | Windows MSYS2 |
+| ------ | :-----------------: | :------------: | :-----------: |
+| bash (`.bashrc`, `.profile`, `.bash_logout`), `.config/fzf/` | ✓ | ✓ (Git Bash) | ✓ |
+| tcsh (`.cshrc`, `.login`, `.config/csh/`) | ✓ | — | — |
+| `.tmux.conf`, `.gnupg/`, `.config/{ripgrep,pycodestyle,nvim}` | ✓ | — | — |
+| `bin/` | all scripts | `vg`, `fzf-preview` | `vg`, `fzf-preview` |
+| Vim | `~/.vim`, `~/.vimrc` | `~/vimfiles`, `~/_vimrc` | `~/vimfiles`, `~/_vimrc` |
+| starship | `~/.config/starship.toml` | `AppData/Local/starship.toml` | — |
+
+Machine tags change this further:
+
+- **ephemeral** (containers, VMs, Codespaces): Vim gets only the basic
+  configuration; the packages (`{{ .vimPackDir }}`, i.e. the externals) are
+  ignored. `plugin/extensions.vim` defines a package's mappings, commands
+  and autocommands only when it is installed (`s:HasPack()`), so nothing
+  points at a missing plugin.
+- **headless** (WSL, MSYS2, ephemeral) does not reduce anything: WSL and
+  MSYS2 get the full set for their platform.
 
 ## 2. Layers
 
@@ -147,10 +162,11 @@ repository.
              ├── options                 editing, UI, completion, cache/undo dir
              └── ~/.vim_after            machine-local, last
 ~/.vim/plugin/                          sourced after the vimrc
-             ├── mappings.vim            every key mapping
+             ├── mappings.vim            core key mappings
              ├── commands.vim            :Bclose :DiffDisk :Claude …
              ├── autocmds.vim            last position, disk-change handling
-             └── extensions.vim          g: settings for packages (netrw, Copilot, fzf)
+             └── extensions.vim          one section per package (netrw, Copilot, fzf):
+                                         its options, mappings, commands, autocommands
 ~/.vim/pack/*/start/                    copilot.vim, fzf, fzf.vim (chezmoi externals)
 ~/.vim/autoload/                        loaded on first use
              ├── buffer.vim              buffer#Close()

@@ -1,17 +1,42 @@
+{{/*
+  Per-machine ignore rules. Data comes from .chezmoi.toml.tmpl:
+    .ephemeral  temporary machine (container, VM, Codespace)
+    .headless   no GUI (WSL, MSYS2, ephemeral) -- deliberately not used here:
+                WSL and MSYS2 get the full set for their platform
+    .runtime    native | wsl | msys2
+*/}}
+
 {{- if ne .chezmoi.os "windows" }}
+{{/* Unix (macOS, Linux, WSL): skip the Windows counterparts */}}
 AppData
 vimfiles
 _vimrc
 {{- else }}
-.config
-.vim
-.gnupg
-.bash_logout
-.bashrc
+{{/* Windows (native and MSYS2): bash (Git Bash / MSYS2 bash) and Vim
+   (vimfiles, _vimrc); no tcsh, tmux, GnuPG or Unix Vim layout */}}
 .cshrc
 .login
-.profile
+.config/csh
+.config/nvim
+.config/pycodestyle
+.config/ripgrep
+.config/starship.toml
+.gnupg
 .tmux.conf
+.vim
 .vimrc
-bin
+{{/* ~/bin: keep the scripts that work in Git Bash/MSYS2 (vg, fzf-preview) */}}
+bin/fkill
+bin/fzf-select
+bin/tmux-fzf-window
+{{-   if eq .runtime "msys2" }}
+{{/* MSYS2: no starship */}}
+AppData/Local/starship.toml
+{{-   end }}
+{{- end }}
+
+{{- if .ephemeral }}
+{{/* Ephemeral: basic Vim config only, no packages (pack/*, externals) */}}
+{{ .vimPackDir }}
+{{ .vimPackDir }}/**
 {{- end }}

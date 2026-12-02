@@ -31,10 +31,14 @@ update it when that changes.
   - csh: tabs; interactive-only `rc.d` modules start with `onintr -` and
     `if (! $?prompt ) goto end` and end with the `end:` label.
   - sh scripts: tabs, `#!/bin/sh`, POSIX only, a usage comment at the top.
-- Vim file roles: options in `init.vim`, all mappings in
-  `plugin/mappings.vim`, commands in `plugin/commands.vim`, autocommands in
-  `plugin/autocmds.vim`, plugin settings in `plugin/extensions.vim` (one
-  section per plugin, header `" ` + 78 dashes), functions in `autoload/`.
+- Vim file roles: options in `init.vim`; core mappings, commands and
+  autocommands in `plugin/mappings.vim`, `plugin/commands.vim` and
+  `plugin/autocmds.vim`; functions in `autoload/`.
+- **Everything for a package** (pack/*) -- options, mappings, commands,
+  autocommands -- lives in its own section of `plugin/extensions.vim`
+  (header `" ` + 78 dashes), so settings and bindings cannot drift apart.
+  Mappings/commands/autocommands go inside `if s:HasPack('name')`:
+  ephemeral machines have no packages.
 - Detect optional tools at runtime (`-X cmd` in tcsh, `command -v` in sh,
   `executable()` in Vim); never assume they are installed.
 - Never commit secrets or machine-specific values; use templates/data or

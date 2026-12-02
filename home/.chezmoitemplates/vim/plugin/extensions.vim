@@ -1,15 +1,27 @@
 " -*- mode: vim; tab-width = 2; indent-tabs-mode: nil; -*- ;; Emacs
 " vi: set ft=vim ts=2 sts=2 sw=2 et: ;; Vi/ViM
 
-" Package configuration. This file runs before pack/*/start is loaded, so set
-" options (g:...) here; anything that calls a plugin's autoload functions --
-" 'colorscheme' included -- belongs in after/plugin/*.vim instead.
-" Key mappings for these extensions live in plugin/mappings.vim.
+" Package configuration: one section per package holding everything for it
+" -- options, mappings, commands, autocommands -- so they cannot drift apart.
+"
+" This file runs before pack/*/start is loaded: set options (g:...) and define
+" mappings/commands here, but anything that calls a plugin's autoload
+" functions at start-up -- 'colorscheme' included -- belongs in
+" after/plugin/*.vim.
+"
+" Mappings, commands and autocommands go inside "if s:HasPack('name')":
+" ephemeral machines get the basic config without pack/* (see
+" .chezmoiignore), and a mapping to a missing plugin would error or shadow a
+" built-in key.
 
 " vint: -ProhibitAbbreviationOption
 let s:save_cpo = &cpo
 set cpo&vim
 " vint: +ProhibitAbbreviationOption
+
+function! s:HasPack(name) abort
+  return !empty(globpath(&packpath, 'pack/*/start/' . a:name, 1, 1))
+endfunction
 
 " ------------------------------------------------------------------------------
 " Netrw
@@ -33,9 +45,12 @@ augroup END
 " Copilot
 " ------------------------------------------------------------------------------
 
-" Accept suggestions with <C-l> (see plugin/mappings.vim), leave <Tab> for the
-" completion menu
+" Accept suggestions with <C-l>, leave <Tab> for the completion menu
 let g:copilot_no_tab_map = v:true
+
+if s:HasPack('copilot.vim')
+  imap <silent><script><expr> <C-l> copilot#Accept("\<C-l>")
+endif
 
 " ------------------------------------------------------------------------------
 " FZF
@@ -72,6 +87,31 @@ let g:fzf_history_dir = get(g:, 'vim_cache_dir', $HOME . '/.cache/vim') . '/fzf-
 " Ctrl-/ toggles it
 let g:fzf_vim = get(g:, 'fzf_vim', {})
 let g:fzf_vim.preview_window = ['right,50%,<70(up,40%)', 'ctrl-/']
+
+if s:HasPack('fzf.vim')
+  " Pickers (<leader>f...). In the list: Ctrl-T/X/V open in a
+  " tab/split/vsplit, Ctrl-/ toggles the preview.
+  nnoremap <silent> <leader>ff :Files<cr>
+  nnoremap <silent> <leader>fg :GFiles?<cr>
+  nnoremap <silent> <leader>fb :Buffers<cr>
+  nnoremap <silent> <leader>fr :Rg<cr>
+  nnoremap <silent> <leader>fw :Rg <C-r>=expand('<cword>')<cr><cr>
+  nnoremap <silent> <leader>fl :BLines<cr>
+  nnoremap <silent> <leader>fL :Lines<cr>
+  nnoremap <silent> <leader>fh :History<cr>
+  nnoremap <silent> <leader>f: :History:<cr>
+  nnoremap <silent> <leader>f/ :History/<cr>
+  nnoremap <silent> <leader>fc :Commands<cr>
+  nnoremap <silent> <leader>fm :Marks<cr>
+  nnoremap <silent> <leader>fH :Helptags<cr>
+  nmap <leader>f<tab> <plug>(fzf-maps-n)
+  xmap <leader>f<tab> <plug>(fzf-maps-x)
+
+  ""
+  " Insert-mode completion with fzf: file paths and whole lines
+  imap <C-x><C-f> <plug>(fzf-complete-path)
+  imap <C-x><C-l> <plug>(fzf-complete-line)
+endif
 
 " vint: -ProhibitAbbreviationOption
 let &cpo = s:save_cpo

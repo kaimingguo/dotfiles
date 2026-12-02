@@ -145,28 +145,8 @@ noremap <silent> <leader>x :Bclose<cr>
 noremap <silent> <leader><S-x> :tabclose<cr>
 
 ""
-" fzf.vim pickers (<leader>f...). In the list: Ctrl-T/X/V open in a
-" tab/split/vsplit, Ctrl-/ toggles the preview.
-nnoremap <silent> <leader>ff :Files<cr>
-nnoremap <silent> <leader>fg :GFiles?<cr>
-nnoremap <silent> <leader>fb :Buffers<cr>
-nnoremap <silent> <leader>fr :Rg<cr>
-nnoremap <silent> <leader>fw :Rg <C-r>=expand('<cword>')<cr><cr>
-nnoremap <silent> <leader>fl :BLines<cr>
-nnoremap <silent> <leader>fL :Lines<cr>
-nnoremap <silent> <leader>fh :History<cr>
-nnoremap <silent> <leader>f: :History:<cr>
-nnoremap <silent> <leader>f/ :History/<cr>
-nnoremap <silent> <leader>fc :Commands<cr>
-nnoremap <silent> <leader>fm :Marks<cr>
-nnoremap <silent> <leader>fH :Helptags<cr>
-nmap <leader>f<tab> <plug>(fzf-maps-n)
-xmap <leader>f<tab> <plug>(fzf-maps-x)
-
-""
-" Insert-mode completion with fzf: file paths and whole lines
-imap <C-x><C-f> <plug>(fzf-complete-path)
-imap <C-x><C-l> <plug>(fzf-complete-line)
+" Plugin mappings (fzf, Copilot, ...) live with the plugin's settings in
+" plugin/extensions.vim.
 
 ""
 " Walk the completion menu with <Tab>/<S-Tab> and <C-j>/<C-k>
@@ -176,11 +156,6 @@ if !has('vsvim')
   inoremap <expr> <C-j> ("\<C-n>")
   inoremap <expr> <C-k> ("\<C-p>")
 endif
-
-""
-" Copilot: accept the suggestion (g:copilot_no_tab_map is set in
-" plugin/extensions.vim)
-imap <silent><script><expr> <C-l> copilot#Accept("\<C-l>")
 
 ""
 " Type 'dts' in insert mode to expand to datastamp.
