@@ -1,12 +1,12 @@
-" -*- mode: vim -*-
-" vi: set ft=vim :
-
-set encoding=utf-8
+" -*- mode: vim; tab-width = 2; indent-tabs-mode: nil; -*- ;; Emacs
+" vi: set ft=vim ts=2 sts=2 sw=2 et: ;; Vi/ViM
 scriptencoding utf-8
 
-" -------------
+set encoding=utf-8
+
+" ---------------------------------------------------------------------------
 " Compatibility
-" -------------
+" ---------------------------------------------------------------------------
 
 " set 'nocompatible' to ward off unexpected things that your distro might
 " have made, as well as sanely reset options when re-sourcing .vimrc
@@ -27,9 +27,9 @@ endif
 let g:mapleader = get(g:, 'mapleader', "\<Space>")
 let mapleader = g:mapleader
 
-" -----------
+" ---------------------------------------------------------------------------
 " Text Editor
-" -----------
+" ---------------------------------------------------------------------------
 
 " Encoding and file formats
 set fileencoding=utf-8
@@ -96,9 +96,9 @@ if v:version > 703 || v:version == 703 && has('patch541')
   set formatoptions+=j " Delete comment characters when joining commented lines
 endif
 
-"----------
+" ---------------------------------------------------------------------------
 " Workbench
-" ---------
+" ---------------------------------------------------------------------------
 
 " GUI Settings
 if has('gui_running')
@@ -112,7 +112,7 @@ if has('gui_running')
     set macmeta
   elseif has('win16') || has('win32')
     silent! set guifont=JetBrains_Mono:h12,IBM_Plex_Mono:h12,Microsoft_JhengHei:h12,Hack:h12
-  elseif has('gui_gtk2')
+  elseif has('gui_gtk')
     silent! set guifont=JetBrains\ Mono \12,IBM\ Plex\ Mono \12,Noto\ Sans\ CJK\ TC\ 12,Hack\ 12
   elseif has('unix')
     silent! set guifont=Monospace \12,Noto\ Sans\ CJK\ TC\ 12
@@ -157,9 +157,9 @@ set novisualbell
 set t_vb=
 if exists('+belloff') | set belloff=all | endif
 
-" --------
+" ---------------------------------------------------------------------------
 " Features
-" --------
+" ---------------------------------------------------------------------------
 
 set history=500
 
@@ -295,9 +295,13 @@ endif
 if has('mouse_sgr') | set ttymouse=sgr | endif
 
 " Diff options
+" Apple's /usr/bin/vim reports patch-8.1.0360 but is built without the
+" internal xdiff library, so these options raise E474 there; probe instead.
 if has('patch-8.1.0360')
-  set diffopt+=internal,algorithm:patience
-  set diffopt+=indent-heuristic
+  try
+    set diffopt+=internal,algorithm:patience,indent-heuristic
+  catch /^Vim\%((\a\+)\)\=:E474/
+  endtry
 endif
 set diffopt+=iwhite
 
@@ -313,9 +317,9 @@ elseif executable('ag')
   set grepformat=%f:%l:%c:%m
 endif
 
-" ----------
+" ---------------------------------------------------------------------------
 " Extensions
-" ----------
+" ---------------------------------------------------------------------------
 
 " Package configuration lives in plugin/*.vim (runs before pack/*/start) and
 " after/plugin/*.vim (runs after).  Nothing that touches a plugin's autoload
@@ -325,6 +329,10 @@ endif
 " Disable the built-in netrw banner; the file explorer plugin takes over
 let g:netrw_banner = 0
 let g:netrw_liststyle = 3
+
+" ---------------------------------------------------------------------------
+" Finalization
+" ---------------------------------------------------------------------------
 
 " Load end user-specific settings if file exists
 if filereadable(expand('$HOME/.vim_after'))

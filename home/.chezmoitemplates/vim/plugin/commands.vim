@@ -1,5 +1,5 @@
-" -*- mode: vim -*-
-" vi: set ft=vim :
+" -*- mode: vim; tab-width = 2; indent-tabs-mode: nil; -*- ;; Emacs
+" vi: set ft=vim ts=2 sts=2 sw=2 et: ;; Vi/ViM
 
 " vint: -ProhibitAbbreviationOption
 let s:save_cpo = &cpo

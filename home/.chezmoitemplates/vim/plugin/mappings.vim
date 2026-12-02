@@ -1,5 +1,5 @@
-" -*- mode: vim -*-
-" vi: set ft=vim :
+" -*- mode: vim; tab-width = 2; indent-tabs-mode: nil; -*- ;; Emacs
+" vi: set ft=vim ts=2 sts=2 sw=2 et: ;; Vi/ViM
 
 " vint: -ProhibitAbbreviationOption
 let s:save_cpo = &cpo
@@ -110,8 +110,8 @@ nnoremap ]t :tabprevious<cr>
 nnoremap [T :tabfirst<cr>
 nnoremap ]T :tablast<cr>
 
-noremap t :edit<space>
-noremap <S-t> :tabedit<space>
+nnoremap <leader>e :edit<space>
+nnoremap <leader><S-e> :tabedit<space>
 noremap <leader>t :edit <C-r>=expand('%:p:h') . '/'<cr>
 noremap <leader><S-t> :tabedit <C-r>=expand('%:p:h') . '/'<cr>
 
