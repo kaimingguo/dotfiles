@@ -175,8 +175,11 @@ let s:wild_ignore = [
       \ '*.swp', '*.swo', '*~',
       \ '*.png', '*.jpg', '*.jpeg', '*.gif', '*.bmp', '*.ico',
       \ '*/node_modules', '*/__pycache__',
-      \ '*/build/*', '*/cmake-build-*/*', '*/.cache/*',
       \ ]
+" NOTE: do not add directory globs like '*/.cache/*' or '*/build/*' here.
+" 'wildignore' also filters expand(), so any such pattern silently turns
+" expand('$HOME/.cache/vim') and friends into an empty string.  Use a
+" file-explorer/fuzzy-finder exclude list for build trees instead.
 if exists('g:wild_ignore')
   call extend(s:wild_ignore, g:wild_ignore)
 endif
@@ -218,19 +221,48 @@ if exists('&ttyfast') | set ttyfast | endif
 set nobackup
 set noswapfile
 set nowritebackup
-if has('persistent_undo')
-  set undofile
-  let s:cache_dir = exists('*stdpath') ? stdpath('cache') :
-        \ has('win32') || has('win64') ? expand('$LOCALAPPDATA/Temp/vim') :
-        \ !empty($XDG_CACHE_HOME) ? expand('$XDG_CACHE_HOME/vim') :
-        \ has('win32unix') && !empty($TEMP) ? expand('$TEMP/vim') :
-        \ expand('$HOME/.cache/vim')
-  let g:vim_cache_dir = fnamemodify(s:cache_dir, ':r')
-  execute 'set undodir=' . expand(g:vim_cache_dir . '/undo')
-  if !isdirectory(&undodir)
-    call mkdir(&undodir, 'p')
+
+" Cache directory, shared by undofile, the LSP logs and the language server
+" installs.  Override from ~/.vim_profile with: let g:vim_cache_dir = '...'
+"
+" NOTE: string-concatenate the environment variables instead of
+" expand('$VAR/...') -- expand() collapses the whole string to "" when $VAR is
+" undefined, which silently produced undodir=/undo.
+if empty(get(g:, 'vim_cache_dir', ''))
+  if exists('*stdpath')
+    let g:vim_cache_dir = stdpath('cache')
+  elseif !empty($XDG_CACHE_HOME)
+    let g:vim_cache_dir = $XDG_CACHE_HOME . '/vim'
+  elseif (has('win32') || has('win64')) && !empty($LOCALAPPDATA)
+    let g:vim_cache_dir = $LOCALAPPDATA . '/Temp/vim'
+  elseif has('win32unix') && !empty($TEMP)
+    let g:vim_cache_dir = $TEMP . '/vim'
+  elseif !empty($HOME)
+    let g:vim_cache_dir = $HOME . '/.cache/vim'
+  else
+    " Vim derives '~' itself even where $HOME is unset (Windows, some
+    " daemons).  Expand '~' on its own: expand() applies 'wildignore', so
+    " expanding a full path that does not exist yet can come back empty.
+    let g:vim_cache_dir = expand('~') . '/.cache/vim'
   endif
-  unlet s:cache_dir
+endif
+let g:vim_cache_dir = substitute(
+      \ fnamemodify(g:vim_cache_dir, ':p'), '[\\/]\+$', '', '')
+
+if has('persistent_undo') && !empty(g:vim_cache_dir)
+  let &undodir = g:vim_cache_dir . '/undo'
+  if !isdirectory(&undodir)
+    silent! call mkdir(&undodir, 'p', 0700)
+  endif
+  " Only turn undofile on once we actually have somewhere to put the files,
+  " otherwise every :write throws E166.
+  if isdirectory(&undodir)
+    set undofile
+  else
+    set noundofile
+  endif
+else
+  set noundofile
 endif
 
 " Timing
