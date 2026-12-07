@@ -1,0 +1,24 @@
+{{- $root := .root -}}
+{{- $path := "" -}}
+
+{{- $windows := eq $root.chezmoi.os "windows" -}}
+{{- $wsl := eq $root.runtime "wsl" -}}
+
+{{- if or $windows $wsl -}}
+{{-   range .paths -}}
+{{-     $candidate := .  -}}
+{{-     if $wsl -}}
+{{-       if lookPath "wslpath" -}}
+{{-         $candidate = output "wslpath" "-u" $candidate | trim -}}
+{{-       else -}}
+{{-         $candidate = "" -}}
+{{-       end -}}
+{{-     end -}}
+{{-     if and $candidate (lookPath $candidate) -}}
+{{-       $path = $candidate -}}
+{{-       break -}}
+{{-     end -}}
+{{-   end -}}
+{{- end -}}
+
+{{- $path -}}

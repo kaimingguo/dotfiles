@@ -1,0 +1,4 @@
+---
+gpg:
+  windows:
+    - C:/Program Files/GnuPG/bin/gpg.exe

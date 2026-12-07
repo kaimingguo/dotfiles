@@ -1,0 +1,5 @@
+{{- $features := index .profiles .profile -}}
+
+{{- if and (not $features.work) $features.personal -}}
+.config/git/config-work
+{{- end -}}

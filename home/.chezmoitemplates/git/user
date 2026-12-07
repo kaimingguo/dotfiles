@@ -1,0 +1,11 @@
+{{- $signingKey := get . "signingKey" | trim -}}
+[user]
+    name = {{ .name | quote }}
+    email = {{ .email | quote }}
+    signingKey = {{ $signingKey | quote }}
+
+[commit]
+    gpgSign = {{ ne $signingKey "" }}
+
+[tag]
+    gpgSign = {{ ne $signingKey "" }}

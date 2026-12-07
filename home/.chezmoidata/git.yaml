@@ -1,0 +1,19 @@
+---
+git:
+  defaultBranch: main
+
+  personal:
+    name: Kaiming Guo
+    email: me@kaiming.io
+    signingKey: 97EF4AA25644A3D592D1A03EB46D4792E2544497
+
+  work:
+    name: Augustin Kuo 郭凱銘 (奧圖碼)
+    email: augustin.kuo@optoma.com
+    signingKey: CFCA90CE9D1403FB3418E96F39C32A37F762F90A
+    include:
+      pattern: "gitdir/i:**/opt-*/"
+
+gcm:
+  windows:
+    - C:/Program Files/Git/ucrt64/bin/git-credential-manager.exe
