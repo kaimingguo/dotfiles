@@ -1,0 +1,17 @@
+---
+profiles:
+  individual:
+    personal: true
+    work: false
+
+  business:
+    personal: false
+    work: true
+
+  composite:
+    personal: true
+    work: true
+
+  minimal:
+    personal: false
+    work: false
