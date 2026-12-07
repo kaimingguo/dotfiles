@@ -1,0 +1,34 @@
+# -*- mode: csh; tab-width: 8; indent-tabs-mode: t -*- ;; Emacs
+# vi: set filetype=csh tabstop=8 shiftwidth=8 noexpandtab :: Vi/ViM
+
+onintr -
+
+# ---------------------------------------------------------------------------
+# SDK / Toolchain
+# ---------------------------------------------------------------------------
+#setenv ANDROID_HOME "$home/Android/sdk"
+#setenv ANDROID_NDK "$ANDROID_HOME/ndk/27.0.12077973"
+#setenv JAVA_HOME /usr/local/openjdk21
+
+
+# ---------------------------------------------------------------------------
+# Secrets and Token
+# ---------------------------------------------------------------------------
+#setenv OPENAI_API_KEY "..."
+
+
+# ---------------------------------------------------------------------------
+# Custom
+# ---------------------------------------------------------------------------
+#setenv GOPATH "$home/.local/go"
+#if ( -d "$GOPATH/bin" && "$path" !~ *"$GOPATH/bin"* ) then
+#	set path = ( "$GOPATH/bin" $path )
+#endif
+#
+#if ( "$host" == "ryzen-ws" ) then
+#	setenv CUDA_HOME /opt/cuda
+#	if ( -d "$CUDA_HOME/bin") set path = ( $CUDA_HOME/bin $path)
+#endif
+
+end:
+	onintr

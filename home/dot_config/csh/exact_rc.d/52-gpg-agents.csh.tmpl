@@ -1,0 +1,41 @@
+#!/bin/csh -f
+# -*- mode: csh; tab-width: 8; indent-tabs-mode: t -*- ;; Emacs
+# vi: set filetype=csh tabstop=8 shiftwidth=8 noexpandtab :: Vi/ViM
+
+onintr -
+if (! $?prompt ) goto end
+
+{{ if eq .runtime "wsl" -}}
+# Forward to the Windows OpenSSH agent pipe (Gpg4win)
+set _agent = "$home/.local/bin/wsl2-ssh-agent"
+set _need = 1
+if ( $?SSH_AUTH_SOCK ) then
+	if ( -S "$SSH_AUTH_SOCK" ) set _need = 0
+endif
+
+if ( $_need && -x "${_agent}" ) then
+	# wsl2-ssh-agent prints sh syntax; extract the socket path instead of eval
+	set _sock = `env A="$_agent" sh -c '"$A" 2>/dev/null' | sed -n 's/.*SSH_AUTH_SOCK=\([^;]*\).*/\1/p'`
+	if ( $#_sock == 0 ) set _sock = "$HOME/.ssh/wsl2-ssh-agent.sock"
+	if ( -S "${_sock}" ) setenv SSH_AUTH_SOCK "$_sock"
+	unset _sock
+endif
+unset _agent _need
+{{ end -}}
+
+if ( -X gpg-connect-agent ) then
+	# GPG_TTY must name *this* terminal for pinentry to prompt in the right place.
+	# Always set it: an inherited value (e.g. from tmux) points at another terminal.
+	setenv GPG_TTY "`tty`"
+
+	# Route SSH auth through gpg-agent unless another agent claimed the socket.
+	if ( ! $?SSH_AUTH_SOCK && -X gpgconf ) then
+		setenv SSH_AUTH_SOCK "`gpgconf --list-dirs agent-ssh-socket`"
+	endif
+
+	# Update the tty in gpg-agent so pinentry targets this terminal.
+	gpg-connect-agent updatestartuptty /bye >& /dev/null
+endif
+
+end:
+	onintr
