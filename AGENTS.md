@@ -1,0 +1,77 @@
+# AGENTS.md
+
+Personal dotfiles managed with [chezmoi](https://www.chezmoi.io/).
+Read [docs/architecture.md](docs/architecture.md) before changing
+anything: it explains the layout, the template data, the profiles and
+how each component is loaded.
+
+## Essentials
+
+- The chezmoi source state is `home/` (see `.chezmoiroot`). Files at the
+  repository root are tooling and are never deployed.
+- Edit the **source** under `home/`, never the deployed copy in `$HOME`.
+  A target path maps to a source path through chezmoi's name prefixes:
+  `~/.config/csh/rc.d/20-paths.csh` is
+  `home/dot_config/csh/exact_rc.d/20-paths.csh`.
+- Files ending in `.tmpl` are Go templates. Keep template actions valid
+  and use whitespace trimming (`{{-` / `-}}`) the way the surrounding
+  file does, so rendered output has no stray blank lines.
+- Requires chezmoi 2.50.0 or newer (`.chezmoiversion`).
+
+## Rules
+
+- Do not run `chezmoi apply`, `chezmoi init` or `chezmoi update` unless
+  asked. They rewrite the user's home directory. Use `chezmoi diff`,
+  `chezmoi cat` and `chezmoi execute-template` to check your work.
+- Never commit secrets, tokens or machine-specific paths. Those belong
+  in `~/.config/csh/login`, which is created once from
+  `home/dot_config/csh/create_private_login` and is not tracked.
+- `exact_` directories delete target files that are missing from the
+  source. Do not add or drop the `exact_` prefix without being asked.
+- Every configuration must work on macOS, Linux, FreeBSD, WSL and MSYS,
+  and with any of the four profiles. Guard platform- or profile-specific
+  parts with `.chezmoi.os`, `.runtime` or the profile feature flags, and
+  guard optional tools with an existence check.
+- Put reusable values in `home/.chezmoidata/*.yaml` and reusable
+  template logic in `home/.chezmoitemplates/` instead of repeating them.
+- The fzf setup exists twice, for bash (`dot_config/fzf/fzf.bash`) and
+  for tcsh (`dot_config/csh/exact_rc.d/51-fzf.csh.tmpl`). Change both
+  together.
+- Scripts in `home/bin/` are POSIX `sh`: no bashisms.
+
+## Shell conventions
+
+- csh/tcsh files: tabs, width 8, with the Emacs/Vim modeline used by
+  the existing files. Interactive-only snippets start with
+  `onintr -` and `if (! $?prompt ) goto end`, and finish with an `end:`
+  label followed by `onintr`.
+- New csh snippets go in `home/dot_config/csh/exact_rc.d/` as
+  `NN-name.csh`, where `NN` sets the load order (`10` environment, `20`
+  paths, `30` aliases, `40` completion, `5x` tool integrations).
+- Test for commands with `-X name` in tcsh and `command -v name` in
+  POSIX shells, without forking a subshell on every start-up.
+- Follow `.editorconfig`: LF line endings, UTF-8, no trailing
+  whitespace.
+
+## Checking a change
+
+```sh
+chezmoi diff                              # effect on $HOME, nothing written
+chezmoi execute-template < FILE.tmpl      # render one template
+tcsh -fn FILE.csh                         # parse a csh snippet
+sh -n home/bin/executable_NAME            # parse a helper script
+```
+
+Render a templated shell file before parsing it:
+
+```sh
+chezmoi execute-template < FILE.csh.tmpl | tcsh -fn /dev/stdin
+```
+
+## Commits
+
+Write commit messages in English, following
+[.copilot-commit-message-instructions.md](.copilot-commit-message-instructions.md):
+a capitalized imperative summary of 72 characters or less, a blank line,
+then an optional body wrapped at 72 characters. Do not use Conventional
+Commits prefixes (`feat:`, `fix:`, ...). Commit only when asked.
