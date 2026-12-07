@@ -1,0 +1,13 @@
+#!/bin/sh
+# fkill [SIGNAL] — pick processes with fzf and kill them (default: TERM).
+set -eu
+pids=$(
+	ps -u "$(id -u)" -o pid=,ppid=,%cpu=,%mem=,command= |
+	fzf --multi --header='PID  PPID  %CPU %MEM COMMAND   (Tab: select)' \
+	    --preview 'ps -o pid,ppid,user,lstart,command -p {1}' \
+	    --preview-window down,4,wrap |
+	awk '{print $1}'
+) || exit 0
+[ -n "$pids" ] || exit 0
+# shellcheck disable=SC2086
+kill "-${1:-TERM}" $pids

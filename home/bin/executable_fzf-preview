@@ -1,0 +1,30 @@
+#!/bin/sh
+# fzf-preview PATH — preview a file or directory for fzf's --preview.
+# Directories: eza/tree/ls; text files: bat or head; anything else: file(1).
+path=${1:?usage: fzf-preview PATH}
+case $path in "~"/*) path="$HOME/${path#\~/}" ;; esac
+
+has() { command -v "$1" >/dev/null 2>&1; }
+
+if [ -d "$path" ]; then
+	if has eza; then
+		eza --tree --level=2 --color=always --group-directories-first "$path"
+	elif has tree; then
+		tree -C -L 2 "$path"
+	else
+		ls -la "$path"
+	fi | head -200
+elif [ -f "$path" ]; then
+	case $(file --brief --mime "$path" 2>/dev/null) in
+	*binary*) file --brief "$path" ;;
+	*)
+		if has bat; then
+			bat --color=always --style=numbers --line-range=:300 -- "$path"
+		else
+			head -300 -- "$path"
+		fi
+		;;
+	esac
+else
+	printf '%s\n' "$path"
+fi

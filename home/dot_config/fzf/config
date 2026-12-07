@@ -1,0 +1,16 @@
+# fzf default options, shared by every shell (bash, tcsh), Vim and tmux.
+# Loaded through $FZF_DEFAULT_OPTS_FILE (fzf 0.52+), which the shell configs
+# export; see ~/.config/fzf/fzf.bash and ~/.config/csh/rc.d/51-fzf.csh.
+
+# Run preview/reload/execute commands with sh, whatever $SHELL is: the login
+# shell is tcsh, which cannot parse the POSIX snippets used everywhere.
+--with-shell='sh -c'
+
+--height=40%
+--layout=reverse
+--border
+--info=inline
+
+# Preview window: toggle with Ctrl-/, scroll with Shift-Up/Down
+--bind='ctrl-/:toggle-preview'
+--bind='shift-up:preview-up,shift-down:preview-down'
