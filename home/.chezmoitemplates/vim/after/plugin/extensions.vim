@@ -1,0 +1,154 @@
+" -*- mode: vim; tabstop: 2; indent-tabs-mode: nil; -*-
+" vi: set filetype=vim tabstop=2 shiftwidth=2 expandtab:
+
+" vint: -ProhibitAbbreviationOption
+let s:save_cpo = &cpo
+set cpo&vim
+" vint: +ProhibitAbbreviationOption
+
+let s:packs = {}
+for s:kind in ['opt', 'start']
+  for s:dir in globpath(&packpath, 'pack/*/' . s:kind . '/*', 1, 1)
+    let s:packs[fnamemodify(s:dir, ':t')] = s:kind
+  endfor
+endfor
+unlet! s:kind s:dir
+
+function! s:HasPack(name) abort
+  return get(s:packs, a:name, '') ==# 'start'
+endfunction
+
+function! s:HasAnyPack(name) abort
+  return has_key(s:packs, a:name)
+endfunction
+
+let g:lightline = {
+      \ 'colorscheme': 'default',
+      \ 'active': {
+      \   'left': [
+      \      ['mode', 'paste'],
+      \      ['gitbranch', 'readonly', 'filename', 'modified'],
+      \      ['lsp_progress'],
+      \   ],
+      \   'right': [
+      \      ['lineinfo'],
+      \      ['percent'],
+      \      ['fileformat', 'fileencoding', 'filetype']
+      \   ]
+      \ },
+      \ 'tabline': {
+      \   'left': [ ['buffers'] ],
+      \   'right': [ ['close'] ]
+      \ },
+      \ 'component_function': {
+      \   'gitbranch': 'LightlineGitBranch',
+      \   'filetype': 'LightlineFiletype',
+      \   'fileformat': 'LightlineFileformat',
+      \   'lsp_progress': 'LightlineLspProgress'
+      \ },
+      \ 'component_expand': {
+      \   'buffers': 'lightline#bufferline#buffers'
+      \ },
+      \ 'component_type': {
+      \   'buffers': 'tabsel'
+      \ }
+      \ }
+
+if s:HasPack('lightline.vim')
+  function! LightlineGitBranch() abort
+    return exists('*FugitiveHead') ? FugitiveHead() : ''
+  endfunction
+
+  function! LightlineFiletype() abort
+    if winwidth(0) < 70 | return '' | endif
+    if empty(&filetype) | return 'no ft' | endif
+    return exists('*WebDevIconsGetFileTypeSymbol')
+          \ ? WebDevIconsGetFileTypeSymbol() . ' ' . &filetype : &filetype
+  endfunction
+
+  function! LightlineFileformat() abort
+    if winwidth(0) < 70 | return '' | endif
+    return exists('*WebDevIconsGetFileTypeSymbol')
+          \ ? WebDevIconsGetFileFormatSymbol() : &fileformat
+  endfunction
+
+  function! LightlineLspProgress() abort
+    if !exists('g:lsp_loaded') | return '' | endif
+    let l:progress = lsp#get_progress()
+    if empty(l:progress) | return '' | endif
+    let l:last = l:progress[-1]
+    return l:last['server'] . ': ' . l:last['message']
+  endfunction
+
+  if has('autocmds')
+    augroup auto_lightline
+      autocmd!
+      autocmd User lsp_progress_updated call lightline#update()
+      autocmd BufWritePost,TextChanged,TextChangedI * call lightline#update()
+    augroup END
+  endif
+endif
+
+" ----------------------------------------------------------------------------
+" AI assistant
+" ----------------------------------------------------------------------------
+
+" copilot.vim and llama.vim are both installed as optional packages and at
+" most one is loaded.  The default is llama.vim when llama-server is on the
+" PATH and Copilot otherwise.  To choose, set in ~/.vim_profile:
+"   let g:ai_assistant = 'copilot'
+"   let g:ai_assistant = 'llama'     (the server may also be remote, see
+"                                     g:llama_config for the endpoint)
+"   let g:ai_assistant = 'none'
+" Afterwards g:ai_assistant names the one that was actually loaded.
+"
+" <Tab> is left to the completion menu (LSP).  Suggestions are accepted with
+"   <C-l>  the whole suggestion
+"   <C-j>  the current line
+let g:ai_assistant = get(g:, 'ai_assistant',
+      \ executable('llama-server') ? 'llama' : 'copilot')
+
+function! s:CopilotNode() abort
+  let l:node = get(g:, 'copilot_node_command', 'node')
+  return type(l:node) == type([]) ? get(l:node, 0, '') : l:node
+endfunction
+
+" llama.vim needs Vim 9.1; fall back to Copilot when it cannot be used
+if g:ai_assistant ==# 'llama'
+      \ && !(v:version >= 901 && s:HasAnyPack('llama.vim'))
+  let g:ai_assistant = 'copilot'
+endif
+
+" copilot.vim needs Vim 9.0.0185 and Node.js
+if g:ai_assistant ==# 'copilot'
+      \ && !(has('patch-9.0.0185') && executable(s:CopilotNode())
+      \      && s:HasAnyPack('copilot.vim'))
+  let g:ai_assistant = 'none'
+endif
+
+" The settings must exist before :packadd sources the plugin.
+if g:ai_assistant ==# 'llama'
+  " Settings from ~/.vim_profile win.  Cycling (off unless n_cmpl > 1) loses
+  " its default keys: <C-l> is taken and <C-h> is backspace.
+  let g:llama_config = extend({
+        \ 'keymap_fim_accept_full': '<C-l>',
+        \ 'keymap_fim_accept_line': '<C-j>',
+        \ 'keymap_fim_next': '',
+        \ 'keymap_fim_prev': '',
+        \ }, get(g:, 'llama_config', {}))
+  packadd llama.vim
+elseif g:ai_assistant ==# 'copilot'
+  let g:copilot_no_tab_map = v:true
+  imap <silent><script><expr> <C-l> copilot#Accept("")
+  imap <C-j> <Plug>(copilot-accept-line)
+  packadd copilot.vim
+else
+  let g:ai_assistant = 'none'
+endif
+
+delfunction s:CopilotNode
+
+" vint: -ProhibitAbbreviationOption
+let &cpo = s:save_cpo
+unlet s:save_cpo
+" vint: +ProhibitAbbreviationOption

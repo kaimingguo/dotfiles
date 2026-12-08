@@ -45,7 +45,15 @@ how each component is loaded.
   the same relative path in both stub trees.
 - Third-party Vim plugins are declared in
   `home/.chezmoidata/vim-packs.yaml` and cloned as chezmoi externals.
-  Do not vendor plugin code into the repository.
+  Do not vendor plugin code into the repository. Plugins that must not
+  load together (the AI assistants) are `dir: opt` and are loaded with `:packadd`.
+- Configuration of third-party Vim packages goes in
+  `after/plugin/extensions.vim`, guarded by its `s:HasPack()` /
+  `s:HasAnyPack()` helpers so Vim still starts cleanly when a package
+  is missing. A variable that an `opt` package reads while loading must
+  be set before its `:packadd`.
+- AI suggestions are accepted with `Ctrl-l` and `Ctrl-j` in insert
+  mode. Do not map `<Tab>` for them: it belongs to the completion menu.
 - A file that only applies to some platforms or profiles must also be
   listed in `home/.chezmoiignore`.
 - Scripts in `home/bin/` are POSIX `sh`: no bashisms.

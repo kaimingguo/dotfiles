@@ -95,7 +95,7 @@ An unknown profile makes `chezmoi init` fail.
 | `git.yaml`      | `.git`, `.gcm` | default branch, personal and work identities, work `includeIf` pattern, Git Credential Manager paths on Windows |
 | `gpg.yaml`      | `.gpg`      | candidate `gpg.exe` paths on Windows |
 | `ssh.yaml`      | `.ssh`      | candidate `ssh.exe` / `ssh-add.exe` paths on Windows |
-| `vim-packs.yaml` | `.vimPacks` | Vim packages to clone, each with the tier it needs |
+| `vim-packs.yaml` | `.vimPacks` | Vim packages to clone, and whether each is loaded automatically |
 
 ### Profiles
 
@@ -270,6 +270,7 @@ Windows. To serve both from one copy:
 | File (`.chezmoitemplates/vim/`) | Purpose |
 | ------------------------------- | ------- |
 | `init.vim`                      | options: editing, display, completion, undo/cache directory, clipboard, grep |
+| `after/plugin/extensions.vim`   | configuration of the third-party packages: lightline, AI assistant selection |
 | `plugin/mappings.vim`           | key mappings (leader is Space) |
 | `plugin/commands.vim`           | user commands (`:Bclose`) |
 | `plugin/autocmds.vim`           | autocommands |
@@ -288,29 +289,44 @@ end, when they exist.
 Third-party Vim plugins are not vendored. They are listed in
 `.chezmoidata/vim-packs.yaml` and cloned by chezmoi as `git-repo`
 externals into Vim's native package directory,
-`<packdir>/<owner>/{start,opt}/<name>`, refreshed weekly.
-
-Each machine has a tier, derived from the machine data:
-
-| Machine                 | Tier      |
-| ----------------------- | --------- |
-| not headless            | `full`    |
-| headless                | `basic`   |
-| headless and ephemeral  | `minimal` |
+`<packdir>/<owner>/{start,opt}/<name>`, refreshed weekly. Every machine
+gets every package.
 
 A package entry has:
 
 - `repo`: `owner/name` on GitHub.
-- `tier`: the lowest tier that installs it under `start/` (loaded
-  automatically).
-- `opt` (optional): a lower tier from which it is installed under
-  `opt/` instead (loaded on demand with `:packadd`).
-- `dir` (optional): `start` or `opt`, to override where it goes once
-  `tier` is met.
+- `dir` (optional): `start` (the default) is loaded automatically;
+  `opt` is only loaded on demand with `:packadd`.
 
-chezmoi does not delete externals that drop out of the list. After
-removing a package or lowering a machine's tier, delete the stale
-directory under `pack/` by hand.
+chezmoi does not delete externals that drop out of the list or move
+between `start/` and `opt/`. Delete the stale directory under `pack/`
+by hand, otherwise Vim keeps loading it.
+
+#### AI assistant
+
+`copilot.vim` and `llama.vim` both show inline suggestions and cannot
+be active together, so both are `opt` packages and `after/plugin/extensions.vim` loads at
+most one, chosen by `g:ai_assistant`:
+
+| Value     | Loads         | Requirements |
+| --------- | ------------- | ------------ |
+| `llama`   | `llama.vim`   | Vim 9.1; a llama.cpp server (local or remote, see `g:llama_config`) |
+| `copilot` | `copilot.vim` | Vim 9.0.0185; Node.js |
+| `none`    | nothing       | |
+
+The default is `llama` when `llama-server` is on the `PATH` and
+`copilot` otherwise. Set `g:ai_assistant` in `~/.vim_profile` to choose
+explicitly. If the chosen assistant cannot be used, `llama` falls back
+to `copilot` and `copilot` to `none`; afterwards `g:ai_assistant` names
+the one that was actually loaded.
+
+`<Tab>` is left to the completion menu so the assistants do not fight
+LSP completion. Both use the same insert-mode keys instead:
+
+| Key      | Action |
+| -------- | ------ |
+| `Ctrl-l` | accept the whole suggestion |
+| `Ctrl-j` | accept the current line |
 
 ### tmux: `dot_tmux.conf`
 

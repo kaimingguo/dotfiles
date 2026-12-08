@@ -17,8 +17,8 @@ endif
 
 " Load user-specific settings if file exists.
 " This runs before ~/.vim/plugin/*.vim, so anything set here (g:rulers,
-" g:copilot_node_command, g:agentcli_position, ...) is picked up by the
-" extension configs below.
+" g:copilot_node_command, g:ai_assistant, ...) is picked up by the plugin
+" files and by after/plugin/extensions.vim.
 if filereadable(expand('$HOME/.vim_profile'))
   execute 'source' fnameescape(expand('$HOME/.vim_profile'))
 endif

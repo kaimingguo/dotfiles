@@ -73,8 +73,18 @@ Machine-specific settings and secrets stay out of this repository:
 
 Plugins are listed in `home/.chezmoidata/vim-packs.yaml` and cloned by
 chezmoi into Vim's package directory; `chezmoi apply` installs them and
-refreshes them weekly. Each entry names the smallest kind of machine
-that gets it, so containers and headless machines stay light.
+refreshes them weekly.
+
+Two AI assistants are installed, and at most one is loaded: llama.vim
+when `llama-server` is on the `PATH`, otherwise GitHub Copilot. To
+choose, add one line to `~/.vim_profile`:
+
+```vim
+let g:ai_assistant = 'copilot'   " or 'llama', or 'none'
+```
+
+Suggestions are accepted with `Ctrl-l` (whole suggestion) or `Ctrl-j`
+(current line); `Tab` stays with the completion menu.
 
 ## Daily use
 

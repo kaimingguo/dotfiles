@@ -1,10 +1,10 @@
 {{- /*
   Vim packages listed in .chezmoidata/vim-packs.yaml (.vimPacks), cloned into
     <packdir>/<owner>/{start,opt}/<repo-name>
-  according to this machine's tier (see the YAML file for the tiers).
+  on every machine (see the YAML file for the keys of an entry).
 
-  NOTE: chezmoi does not delete externals that drop out of the list; after
-  lowering a machine's tier remove the stale pack directories by hand.
+  NOTE: chezmoi does not delete externals that drop out of the list or move
+  between start/ and opt/; remove the stale pack directories by hand.
 */ -}}
 
 {{- $vimPackDir := ".vim/pack" -}}
@@ -12,29 +12,11 @@
 {{-   $vimPackDir = "vimfiles/pack" -}}
 {{- end -}}
 
-{{- $tier := "full" -}}
-{{- if .headless -}}
-{{-   $tier = "basic" -}}
-{{-   if .ephemeral -}}
-{{-     $tier = "minimal" -}}
-{{-   end -}}
-{{- end -}}
-
-{{- $rank := dict "minimal" 1 "basic" 2 "full" 3 "" 99 -}}
-{{- $cur := get $rank $tier -}}
-
 {{- range .vimPacks }}
-{{-   $kind := "" -}}
-{{-   if le (get $rank .tier) $cur -}}
-{{-     $kind = get . "dir" | default "start" -}}
-{{-   else if le (get $rank (get . "opt")) $cur -}}
-{{-     $kind = "opt" -}}
-{{-   end -}}
-{{-   if $kind }}
+{{-   $kind := get . "dir" | default "start" }}
 
 [{{ printf "%s/%s/%s/%s" $vimPackDir (dir .repo) $kind (base .repo) | quote }}]
     type = "git-repo"
     url = {{ printf "https://github.com/%s" .repo | quote }}
     refreshPeriod = "168h"
-{{-   end }}
 {{- end }}

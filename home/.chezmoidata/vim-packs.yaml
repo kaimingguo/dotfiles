@@ -1,18 +1,19 @@
 ---
 # Vim packages cloned by .chezmoiexternals/vim-pack.toml.tmpl into
 #   <packdir>/<owner>/{start,opt}/<name>
-#
-# Each machine has a tier, lowest to highest:
-#   minimal  headless and ephemeral (containers, Codespaces, ...)
-#   basic    headless (WSL, MSYS, jails)
-#   full     everything else
+# on every machine.
 #
 # Keys of an entry:
 #   repo  owner/name on GitHub
-#   tier  lowest tier that installs the package under start/
-#   opt   (optional) lower tier from which it is installed under opt/
-#         instead, to be loaded with :packadd
-#   dir   (optional) start or opt: where it goes once `tier` is met
+#   dir   (optional) start (default): loaded automatically
+#                    opt: loaded on demand with :packadd
+#
+# The AI assistants are mutually exclusive, so both are `opt`; init.vim
+# loads at most one of them (g:ai_assistant, see ~/.vim_profile).
 vimPacks:
+  - repo: github/copilot.vim
+    dir: opt
   - repo: ggml-org/llama.vim
-    tier: full
+    dir: opt
+  - repo: itchyny/lightline.vim
+  - repo: mengelbrecht/lightline-bufferline
