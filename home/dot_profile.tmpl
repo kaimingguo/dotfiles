@@ -12,6 +12,15 @@
 # set user-defined locale
 export LANG=$(locale -uU)
 
+# native Windows programs resolve their base directories from
+# %USERPROFILE%; point the XDG ones at the MSYS home instead
+if command -v cygpath >/dev/null 2>&1; then
+    XDG_CONFIG_HOME="$(cygpath -m "$HOME")/.config"
+    XDG_DATA_HOME="$(cygpath -m "$HOME")/.local/share"
+    XDG_CACHE_HOME="$(cygpath -m "$HOME")/.cache"
+    export XDG_CONFIG_HOME XDG_DATA_HOME XDG_CACHE_HOME
+fi
+
 {{ end -}}
 
 # if running bash
