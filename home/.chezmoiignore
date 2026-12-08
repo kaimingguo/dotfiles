@@ -1,5 +1,36 @@
 {{- $features := index .profiles .profile -}}
+{{- $windows := eq .chezmoi.os "windows" -}}
 
-{{- if and (not $features.work) $features.personal -}}
+{{- if and (not $features.work) $features.personal }}
 .config/git/config-work
-{{- end -}}
+{{- end }}
+
+{{/* csh/tcsh is not used on Windows, neither natively nor under MSYS */}}
+{{- if $windows }}
+.cshrc
+.login
+.config/csh
+.config/csh/**
+{{- end }}
+
+{{/* native Windows has no POSIX shell: drop helpers, bash and tmux */}}
+{{- if and $windows (eq .runtime "native") }}
+bin
+bin/**
+.profile
+.bashrc
+.bash_logout
+.config/fzf/fzf.bash
+.tmux.conf
+{{- end }}
+
+{{/* Vim reads ~/vimfiles and ~/_vimrc on native Windows, ~/.vim and ~/.vimrc elsewhere */}}
+{{- if and $windows (eq .runtime "native") }}
+.vim
+.vim/**
+.vimrc
+{{- else }}
+vimfiles
+vimfiles/**
+_vimrc
+{{- end }}

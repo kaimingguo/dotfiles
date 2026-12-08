@@ -1,0 +1,4 @@
+---
+vimPacks:
+  - repo: ggml-org/llama.vim
+    tier: full
