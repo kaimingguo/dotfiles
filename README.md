@@ -4,8 +4,10 @@
 
 My dotfiles, managed with [chezmoi](https://github.com/twpayne/chezmoi).
 
-One source tree configures macOS, Linux, FreeBSD (including jails), WSL
-and MSYS, and adapts to each machine through a profile.
+One source tree configures macOS, Linux, FreeBSD (including jails), WSL,
+MSYS and native Windows, and adapts to each machine through a profile.
+Files that do not apply to a platform, such as the shell and tmux
+configuration on native Windows, are skipped there.
 
 ## What's inside
 
@@ -14,6 +16,8 @@ and MSYS, and adapts to each machine through a profile.
 | tcsh / csh  | `~/.cshrc`, `~/.login`, `~/.config/csh/` (modular `rc.d` snippets) |
 | bash / sh   | `~/.bashrc`, `~/.profile`, `~/.bash_logout`                  |
 | Git         | `~/.config/git/config`, with separate personal and work identities and GPG signing |
+| Vim         | `~/.vim/` and `~/.vimrc` (`~/vimfiles/` and `~/_vimrc` on native Windows), with plugins cloned as native packages |
+| tmux        | `~/.tmux.conf`: vi keys, system clipboard, fzf popups        |
 | GnuPG       | `~/.gnupg/gpg-agent.conf` (native pinentry on macOS)         |
 | fzf         | `~/.config/fzf/`, shared by bash and tcsh, plus helpers in `~/bin` (`vg`, `fkill`, `fzf-select`, `fzf-preview`, `tmux-fzf-window`) |
 | Other tools | `~/.config/ripgrep/config`, `~/.config/pycodestyle`          |
@@ -56,10 +60,21 @@ chezmoi init --apply --promptChoice "Select machine profile=composite" kaiminggu
 
 ## Local settings
 
-Machine-specific settings and secrets (SDK locations, API tokens) go in
-`~/.config/csh/login`. chezmoi creates that file once from a commented
-template and never overwrites it, and it is not tracked in this
-repository.
+Machine-specific settings and secrets stay out of this repository:
+
+| File                  | Used for |
+| --------------------- | -------- |
+| `~/.config/csh/login` | tcsh: SDK locations, API tokens. Created once from a commented template and never overwritten. |
+| `~/.vim_profile`      | Vim: settings read before the plugin files load |
+| `~/.vim_after`        | Vim: settings read at the very end |
+| `~/.bash_aliases`     | bash: extra aliases |
+
+## Vim plugins
+
+Plugins are listed in `home/.chezmoidata/vim-packs.yaml` and cloned by
+chezmoi into Vim's package directory; `chezmoi apply` installs them and
+refreshes them weekly. Each entry names the smallest kind of machine
+that gets it, so containers and headless machines stay light.
 
 ## Daily use
 

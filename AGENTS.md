@@ -28,7 +28,8 @@ how each component is loaded.
   `home/dot_config/csh/create_private_login` and is not tracked.
 - `exact_` directories delete target files that are missing from the
   source. Do not add or drop the `exact_` prefix without being asked.
-- Every configuration must work on macOS, Linux, FreeBSD, WSL and MSYS,
+- Every configuration must work on macOS, Linux, FreeBSD, WSL, MSYS and
+  native Windows (or be skipped there through `home/.chezmoiignore`),
   and with any of the four profiles. Guard platform- or profile-specific
   parts with `.chezmoi.os`, `.runtime` or the profile feature flags, and
   guard optional tools with an existence check.
@@ -37,6 +38,16 @@ how each component is loaded.
 - The fzf setup exists twice, for bash (`dot_config/fzf/fzf.bash`) and
   for tcsh (`dot_config/csh/exact_rc.d/51-fzf.csh.tmpl`). Change both
   together.
+- The Vim configuration lives in `home/.chezmoitemplates/vim/`. The
+  files under `home/dot_vim/` and `home/vimfiles/` are one-line
+  `includeTemplate` stubs: do not put content in them. A new Vim file
+  needs the real file in `.chezmoitemplates/vim/` plus a `.tmpl` stub at
+  the same relative path in both stub trees.
+- Third-party Vim plugins are declared in
+  `home/.chezmoidata/vim-packs.yaml` and cloned as chezmoi externals.
+  Do not vendor plugin code into the repository.
+- A file that only applies to some platforms or profiles must also be
+  listed in `home/.chezmoiignore`.
 - Scripts in `home/bin/` are POSIX `sh`: no bashisms.
 
 ## Shell conventions
@@ -50,6 +61,9 @@ how each component is loaded.
   paths, `30` aliases, `40` completion, `5x` tool integrations).
 - Test for commands with `-X name` in tcsh and `command -v name` in
   POSIX shells, without forking a subshell on every start-up.
+- Vim script and `dot_tmux.conf`: two spaces, no tabs, with the
+  modeline used by the existing files. Vim plugin files save and
+  restore `cpo` the way the existing ones do.
 - Follow `.editorconfig`: LF line endings, UTF-8, no trailing
   whitespace.
 
@@ -60,6 +74,8 @@ chezmoi diff                              # effect on $HOME, nothing written
 chezmoi execute-template < FILE.tmpl      # render one template
 tcsh -fn FILE.csh                         # parse a csh snippet
 sh -n home/bin/executable_NAME            # parse a helper script
+chezmoi cat ~/.vim/init.vim               # render one target
+chezmoi managed                           # targets on this machine
 ```
 
 Render a templated shell file before parsing it:

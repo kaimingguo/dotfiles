@@ -19,7 +19,8 @@ Nothing here is symlinked: `chezmoi apply` copies or renders each file.
 └── home/                     # chezmoi source state -> $HOME
     ├── .chezmoi.toml.tmpl    # config template: detects machine, sets data
     ├── .chezmoidata/         # static template data (YAML)
-    ├── .chezmoiignore        # template: targets skipped per profile
+    ├── .chezmoiexternals/    # template: third-party repos to clone
+    ├── .chezmoiignore        # template: targets skipped per profile/OS
     ├── .chezmoitemplates/    # reusable template fragments
     ├── bin/                  # -> ~/bin (helper scripts)
     ├── dot_config/           # -> ~/.config
@@ -33,6 +34,11 @@ Nothing here is symlinked: `chezmoi apply` copies or renders each file.
     ├── dot_profile.tmpl      # -> ~/.profile
     ├── dot_cshrc             # -> ~/.cshrc
     ├── dot_login             # -> ~/.login
+    ├── dot_tmux.conf         # -> ~/.tmux.conf
+    ├── dot_vim/              # -> ~/.vim (everywhere but native Windows)
+    ├── vimfiles/             # -> ~/vimfiles (native Windows only)
+    ├── symlink_dot_vimrc     # -> ~/.vimrc, link to .vim/init.vim
+    ├── symlink__vimrc        # -> ~/_vimrc, link to vimfiles/init.vim
     └── private_dot_gnupg/    # -> ~/.gnupg (mode 0700)
 ```
 
@@ -52,6 +58,7 @@ here:
 | `private_foo`          | `foo`, no group/other permissions                      |
 | `create_foo`           | written only if the target does not exist yet          |
 | `exact_dir/`           | target files not present in the source are **removed** |
+| `symlink_foo`          | `foo` is a symlink; the file content is the link target |
 | `foo.tmpl`             | rendered as a Go template; `.tmpl` is dropped          |
 
 Prefixes combine in a fixed order, e.g. `create_private_login` is a
@@ -88,6 +95,7 @@ An unknown profile makes `chezmoi init` fail.
 | `git.yaml`      | `.git`, `.gcm` | default branch, personal and work identities, work `includeIf` pattern, Git Credential Manager paths on Windows |
 | `gpg.yaml`      | `.gpg`      | candidate `gpg.exe` paths on Windows |
 | `ssh.yaml`      | `.ssh`      | candidate `ssh.exe` / `ssh-add.exe` paths on Windows |
+| `vim-packs.yaml` | `.vimPacks` | Vim packages to clone, each with the tier it needs |
 
 ### Profiles
 
@@ -109,6 +117,24 @@ A profile is a pair of feature flags. Templates look them up with
   returns the first path that exists, converted with `wslpath -u` under
   WSL. It returns an empty string on any machine that is neither Windows
   nor WSL, so callers must handle the empty case.
+- `vim/`: the whole Vim configuration (`init.vim`, `autoload/`,
+  `plugin/`). It lives here because it is deployed to two different
+  target directories; see [Vim](#vim-dot_vim-vimfiles-and-chezmoitemplatesvim).
+
+### Skipped targets: `home/.chezmoiignore`
+
+The source tree holds files for every platform; `.chezmoiignore` is a
+template that removes the ones that do not apply to this machine.
+
+| Condition                         | Targets skipped |
+| --------------------------------- | --------------- |
+| profile `individual`              | `~/.config/git/config-work` |
+| Windows (native or MSYS)          | `~/.cshrc`, `~/.login`, `~/.config/csh/` |
+| native Windows                    | `~/bin/`, `~/.profile`, `~/.bashrc`, `~/.bash_logout`, `~/.config/fzf/fzf.bash`, `~/.tmux.conf`, `~/.vim/`, `~/.vimrc` |
+| everything except native Windows  | `~/vimfiles/`, `~/_vimrc` |
+
+When a new file only makes sense on some platforms, add it here as
+well.
 
 ## Components
 
@@ -138,6 +164,11 @@ binary under MSYS and WSL, the WSL SSH agent bridge
 from `~/.config/fzf/fzf.bash`. `~/.profile` adds `~/bin` and
 `~/.local/bin` to `PATH`.
 
+Under MSYS, `~/.profile` also exports `XDG_CONFIG_HOME`,
+`XDG_DATA_HOME` and `XDG_CACHE_HOME` as Windows-style paths inside the
+MSYS home (via `cygpath -m`). Native Windows programs started from the
+shell would otherwise resolve those directories from `%USERPROFILE%`.
+
 ### csh / tcsh: `dot_cshrc`, `dot_login`, `dot_config/csh/`
 
 tcsh is the login shell on the main machines. The files in `$HOME` are
@@ -158,6 +189,7 @@ login shells:  ... then /etc/csh.login -> ~/.login -> ~/.config/csh/login
 | `exact_rc.d/40-completion.csh`    | tcsh `complete` rules |
 | `exact_rc.d/51-fzf.csh.tmpl`      | fzf environment, aliases (`ef`, `cdf`, `fh`) and key bindings |
 | `exact_rc.d/52-gpg-agents.csh.tmpl` | WSL SSH agent bridge, `GPG_TTY`, SSH through gpg-agent |
+| `fzf-history.csh`                 | history picker sourced by the `fh` alias and Ctrl-R |
 | `create_private_login`            | seed for `~/.config/csh/login` |
 
 Things to know before editing:
@@ -222,6 +254,78 @@ agent with `gpgconf --kill gpg-agent`.
 The shells do the rest of the agent setup: `52-gpg-agents.csh.tmpl`
 exports `GPG_TTY`, routes SSH authentication through gpg-agent and
 refreshes the agent's tty.
+
+### Vim: `dot_vim/`, `vimfiles/` and `.chezmoitemplates/vim/`
+
+Vim looks for its files in `~/.vim` and `~/.vimrc` on Unix-like systems
+(including WSL and MSYS) and in `~/vimfiles` and `~/_vimrc` on native
+Windows. To serve both from one copy:
+
+- The real content is in `home/.chezmoitemplates/vim/`.
+- Every file under `home/dot_vim/` and `home/vimfiles/` is a one-line
+  stub, `{{ includeTemplate "vim/<path>" . }}`.
+- `.chezmoiignore` keeps only one of the two trees per machine.
+- `~/.vimrc` (or `~/_vimrc`) is a symlink to `init.vim` in that tree.
+
+| File (`.chezmoitemplates/vim/`) | Purpose |
+| ------------------------------- | ------- |
+| `init.vim`                      | options: editing, display, completion, undo/cache directory, clipboard, grep |
+| `plugin/mappings.vim`           | key mappings (leader is Space) |
+| `plugin/commands.vim`           | user commands (`:Bclose`) |
+| `plugin/autocmds.vim`           | autocommands |
+| `autoload/buffer.vim`           | functions behind the commands |
+
+To change Vim behaviour, edit the file under `.chezmoitemplates/vim/`.
+To add a file, add it there **and** add a stub with the same relative
+path, ending in `.tmpl`, to both `dot_vim/` and `vimfiles/`.
+
+Machine-local settings stay out of the repository: `init.vim` sources
+`~/.vim_profile` before the plugin files load and `~/.vim_after` at the
+end, when they exist.
+
+#### Packages: `.chezmoiexternals/vim-pack.toml.tmpl`
+
+Third-party Vim plugins are not vendored. They are listed in
+`.chezmoidata/vim-packs.yaml` and cloned by chezmoi as `git-repo`
+externals into Vim's native package directory,
+`<packdir>/<owner>/{start,opt}/<name>`, refreshed weekly.
+
+Each machine has a tier, derived from the machine data:
+
+| Machine                 | Tier      |
+| ----------------------- | --------- |
+| not headless            | `full`    |
+| headless                | `basic`   |
+| headless and ephemeral  | `minimal` |
+
+A package entry has:
+
+- `repo`: `owner/name` on GitHub.
+- `tier`: the lowest tier that installs it under `start/` (loaded
+  automatically).
+- `opt` (optional): a lower tier from which it is installed under
+  `opt/` instead (loaded on demand with `:packadd`).
+- `dir` (optional): `start` or `opt`, to override where it goes once
+  `tier` is met.
+
+chezmoi does not delete externals that drop out of the list. After
+removing a package or lowering a machine's tier, delete the stale
+directory under `pack/` by hand.
+
+### tmux: `dot_tmux.conf`
+
+One static file, not a template; it adapts at run time with `if-shell`
+and `%if`. Notable parts:
+
+- Prefix stays `Ctrl-b`; windows and panes are numbered from 1; vi keys
+  in copy mode; mouse on.
+- `prefix |` and `prefix -` split in the current pane's directory;
+  `prefix h/j/k/l` select panes and `prefix H/J/K/L` resize them.
+- Copy goes to the system clipboard through OSC 52 and, when available,
+  a native tool (`pbcopy` and the like).
+- On tmux 3.2 or newer, `prefix F` and `prefix G` open the
+  `tmux-fzf-window` and `vg` helpers from `~/bin` in a popup.
+- The active pane border turns red while the pane is running `ssh`.
 
 ### Other tools
 
