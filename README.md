@@ -15,10 +15,10 @@ configuration on native Windows, are skipped there.
 | ----------- | ------------------------------------------------------------ |
 | tcsh / csh  | `~/.cshrc`, `~/.login`, `~/.config/csh/` (modular `rc.d` snippets) |
 | bash / sh   | `~/.bashrc`, `~/.profile`, `~/.bash_logout`                  |
-| Git         | `~/.config/git/config`, with separate personal and work identities and GPG signing |
+| Git         | `~/.config/git/config` (`~/AppData/Local/git/config` on native Windows, where `~/.config` is a link to `AppData/Local`), with separate personal and work identities and GPG signing |
 | Vim         | `~/.vim/` and `~/.vimrc` (`~/vimfiles/` and `~/_vimrc` on native Windows), with plugins cloned as native packages |
 | tmux        | `~/.tmux.conf`: vi keys, system clipboard, fzf popups        |
-| GnuPG       | `~/.gnupg/gpg-agent.conf` (native pinentry on macOS)         |
+| GnuPG       | `~/.gnupg/gpg-agent.conf` (native pinentry on macOS; not managed on Windows) |
 | fzf         | `~/.config/fzf/`, shared by bash and tcsh, plus helpers in `~/bin` (`vg`, `fkill`, `fzf-select`, `fzf-preview`, `tmux-fzf-window`) |
 | Other tools | `~/.config/ripgrep/config`, `~/.config/pycodestyle`          |
 

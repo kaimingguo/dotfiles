@@ -43,6 +43,15 @@ how each component is loaded.
   `includeTemplate` stubs: do not put content in them. A new Vim file
   needs the real file in `.chezmoitemplates/vim/` plus a `.tmpl` stub at
   the same relative path in both stub trees.
+- Tool configuration under `~/.config` works the same way: the real file
+  is in `home/.chezmoitemplates/` (`git/config`, `fzf/config`,
+  `ripgrep/config`, `pycodestyle`), with a stub in `home/dot_config/`
+  and, when native Windows needs it, in `home/AppData/Local/` (or
+  directly in `home/` when the Windows program reads it from the home
+  directory, like `dot_pycodestyle.tmpl`). On native
+  Windows `~/.config` is a link to `AppData/Local` that chezmoi must not
+  manage, so never add a `symlink_dot_config` (it collides with
+  `dot_config/`) and never make `AppData` an `exact_` directory.
 - Third-party Vim plugins are declared in
   `home/.chezmoidata/vim-packs.yaml` and cloned as chezmoi externals.
   Do not vendor plugin code into the repository. Plugins that must not

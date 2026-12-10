@@ -1,0 +1,32 @@
+{{- if and (eq .chezmoi.os "windows") (eq .runtime "native") -}}
+# Native Windows: make ~/.config a link to %LOCALAPPDATA%.
+#
+# Programs that follow the XDG layout (Git, chezmoi itself, ...) look in
+# ~/.config, Windows programs in AppData\Local.  With the link both are the
+# same directory, and chezmoi writes the configuration to AppData\Local
+# (see .chezmoiignore).
+#
+# Runs before every apply and only acts when the link is missing.  It never
+# deletes anything: a real ~/.config directory is reported and left alone.
+
+$link = Join-Path $env:USERPROFILE '.config'
+$target = $env:LOCALAPPDATA
+
+$item = Get-Item -LiteralPath $link -Force -ErrorAction SilentlyContinue
+if ($item) {
+  if (-not $item.LinkType) {
+    Write-Warning ("$link is a real directory, not a link to $target. " +
+      "Move what you need from it into $target, delete it, " +
+      "and run 'chezmoi apply' again.")
+  }
+  exit 0
+}
+
+try {
+  # Needs Developer Mode or an elevated shell
+  New-Item -ItemType SymbolicLink -Path $link -Target $target -ErrorAction Stop | Out-Null
+} catch {
+  # A junction needs no privilege and works the same for a local directory
+  New-Item -ItemType Junction -Path $link -Target $target -ErrorAction Stop | Out-Null
+}
+{{- end -}}

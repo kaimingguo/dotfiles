@@ -21,14 +21,20 @@ Nothing here is symlinked: `chezmoi apply` copies or renders each file.
     ├── .chezmoidata/         # static template data (YAML)
     ├── .chezmoiexternals/    # template: third-party repos to clone
     ├── .chezmoiignore        # template: targets skipped per profile/OS
-    ├── .chezmoitemplates/    # reusable template fragments
+    ├── .chezmoiscripts/      # scripts run by apply (Windows ~/.config link)
+    ├── .chezmoitemplates/    # reusable template fragments and shared files
     ├── bin/                  # -> ~/bin (helper scripts)
-    ├── dot_config/           # -> ~/.config
+    ├── dot_config/           # -> ~/.config (everywhere but native Windows)
     │   ├── csh/
     │   ├── fzf/
     │   ├── git/
     │   ├── ripgrep/
     │   └── pycodestyle
+    ├── AppData/Local/        # -> ~/AppData/Local (native Windows only)
+    │   ├── fzf/
+    │   ├── git/
+    │   └── ripgrep/
+    ├── dot_pycodestyle.tmpl  # -> ~/.pycodestyle (native Windows only)
     ├── dot_bashrc.tmpl       # -> ~/.bashrc
     ├── dot_bash_logout       # -> ~/.bash_logout
     ├── dot_profile.tmpl      # -> ~/.profile
@@ -120,6 +126,11 @@ A profile is a pair of feature flags. Templates look them up with
 - `vim/`: the whole Vim configuration (`init.vim`, `autoload/`,
   `plugin/`). It lives here because it is deployed to two different
   target directories; see [Vim](#vim-dot_vim-vimfiles-and-chezmoitemplatesvim).
+- `git/config`, `git/config-work`, `fzf/config`, `ripgrep/config` and
+  `pycodestyle`: the tool configuration, for the same reason; see
+  [`~/.config` and `AppData/Local`](#config-and-appdatalocal).
+  Everything in this directory is parsed as a Go template, so a plain
+  file kept here must not contain `{{`.
 
 ### Skipped targets: `home/.chezmoiignore`
 
@@ -129,18 +140,56 @@ template that removes the ones that do not apply to this machine.
 | Condition                         | Targets skipped |
 | --------------------------------- | --------------- |
 | profile `individual`              | `~/.config/git/config-work` |
-| Windows (native or MSYS)          | `~/.cshrc`, `~/.login`, `~/.config/csh/` |
-| native Windows                    | `~/bin/`, `~/.profile`, `~/.bashrc`, `~/.bash_logout`, `~/.config/fzf/fzf.bash`, `~/.tmux.conf`, `~/.vim/`, `~/.vimrc` |
-| everything except native Windows  | `~/vimfiles/`, `~/_vimrc` |
+| Windows (native or MSYS)          | `~/.cshrc`, `~/.login`, `~/.config/csh/`, `~/.gnupg/` |
+| native Windows                    | `~/bin/`, `~/.profile`, `~/.bashrc`, `~/.bash_logout`, `~/.tmux.conf`, `~/.vim/`, `~/.vimrc`, all of `~/.config/` |
+| everything except native Windows  | `~/vimfiles/`, `~/_vimrc`, `~/AppData/`, `~/.pycodestyle`, the `link-config.ps1` script |
 
 When a new file only makes sense on some platforms, add it here as
 well.
 
 ## Components
 
-### Git: `dot_config/git/`
+### `~/.config` and `AppData/Local`
 
-`config.tmpl` renders `~/.config/git/config`:
+On native Windows `~/.config` is a link to `%LOCALAPPDATA%`
+(`~/AppData/Local`), so that programs following the XDG layout (Git,
+chezmoi itself) and Windows programs share one directory. chezmoi cannot
+manage files below a link: it would replace the link with a real
+directory, and with it lose its own configuration and state in
+`~/.config/chezmoi`. The configuration is therefore deployed the same way
+as Vim's:
+
+- The real content is in `home/.chezmoitemplates/` (`git/config`,
+  `git/config-work`, `fzf/config`, `ripgrep/config`, `pycodestyle`).
+- `home/dot_config/` and `home/AppData/Local/` hold one-line stubs,
+  `{{ includeTemplate "<path>" . }}`, at the same relative path.
+  `pycodestyle` is the exception on native Windows: it is read from
+  `~/.pycodestyle` there, so its stub is `home/dot_pycodestyle.tmpl`
+  instead of one under `AppData/Local/`.
+- `.chezmoiignore` skips all of `~/.config` on native Windows and all of
+  `~/AppData` everywhere else.
+- `.chezmoiscripts/run_before_link-config.ps1.tmpl` runs before every
+  apply on native Windows and creates the link when it is missing: a
+  symbolic link, or a junction when the shell may not create symbolic
+  links. It never deletes anything; a real `~/.config` directory is
+  reported and left for you to move.
+
+`AppData/Local/` only has stubs for what native Windows uses; csh and
+bash files exist only under `dot_config/`. Neither directory is `exact_`:
+chezmoi must never delete what it does not manage in `AppData/Local`.
+
+To add a tool configuration, put the file in `.chezmoitemplates/` and a
+stub in `dot_config/`, plus one in `AppData/Local/` if native Windows
+needs it.
+
+A machine whose profile was initialized from Git Bash or MSYS2 has
+`.runtime` `msys` and still gets `~/.config`; do not combine that with
+the link.
+
+### Git: `.chezmoitemplates/git/`
+
+`git/config` renders `~/.config/git/config` (`~/AppData/Local/git/config`
+on native Windows):
 
 | Profile      | Main identity | Work identity |
 | ------------ | ------------- | ------------- |
@@ -149,7 +198,7 @@ well.
 | `business`   | work          | none (work is the main identity) |
 | `minimal`    | none          | none |
 
-`config-work.tmpl` has content only for `composite`. For the other
+`git/config-work` has content only for `composite`. For the other
 profiles it renders empty, and chezmoi does not create empty files;
 `.chezmoiignore` additionally skips it for `individual`.
 
@@ -214,7 +263,7 @@ Things to know before editing:
   does not fork.
 - `!` is history-expanded even inside single quotes; write `\!`.
 
-### fzf: `dot_config/fzf/` and `bin/`
+### fzf: `.chezmoitemplates/fzf/`, `dot_config/fzf/` and `bin/`
 
 `fzf/config` holds the options shared by every consumer and is loaded
 through `FZF_DEFAULT_OPTS_FILE`. It sets `--with-shell='sh -c'` because
@@ -241,7 +290,8 @@ All helper scripts are POSIX `sh`, so they work from either shell.
 
 ### GnuPG: `private_dot_gnupg/`
 
-`gpg-agent.conf.tmpl` renders `~/.gnupg/gpg-agent.conf`. On macOS, when
+`~/.gnupg` is not managed on Windows, where Gpg4win keeps its own
+configuration. `gpg-agent.conf.tmpl` renders `~/.gnupg/gpg-agent.conf`. On macOS, when
 `pinentry-mac` is on the `PATH` at apply time, it sets
 `pinentry-program` to that binary so passphrase prompts use the native
 dialog. On every other machine it renders empty and no file is written,
@@ -345,10 +395,13 @@ and `%if`. Notable parts:
 
 ### Other tools
 
-- `dot_config/ripgrep/config`: ripgrep defaults, loaded through
+- `.chezmoitemplates/ripgrep/config`: ripgrep defaults, loaded through
   `RIPGREP_CONFIG_PATH`. `--sort` must stay out of it because it breaks
   streaming for live grep.
-- `dot_config/pycodestyle`: Python style settings.
+- `.chezmoitemplates/pycodestyle`: Python style settings, deployed as
+  `~/.config/pycodestyle`, or on native Windows as `~/.pycodestyle` (the
+  only place pycodestyle looks there). MSYS uses `~/.config/pycodestyle`
+  with its own Python.
 
 ## Working with the source state
 

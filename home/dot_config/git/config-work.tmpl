@@ -1,4 +1,1 @@
-{{- $features := index .profiles .profile -}}
-{{- if and $features.personal $features.work -}}
-{{- includeTemplate "git/user" .git.work -}}
-{{- end -}}
+{{ includeTemplate "git/config-work" . }}
