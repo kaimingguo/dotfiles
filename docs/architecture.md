@@ -370,6 +370,13 @@ explicitly. If the chosen assistant cannot be used, `llama` falls back
 to `copilot` and `copilot` to `none`; afterwards `g:ai_assistant` names
 the one that was actually loaded.
 
+Before loading `llama.vim`, the file asks the server for `/health`
+(with `curl`, on the host of `g:llama_config.endpoint_fim`, by default
+`http://127.0.0.1:8012`). If nothing answers, Vim shows a warning and
+loads no assistant: it does not fall back to `copilot`, so a stopped
+local server never sends the buffer to a remote service. Set
+`g:ai_llama_health_check = 0` in `~/.vim_profile` to skip the check.
+
 `<Tab>` is left to the completion menu so the assistants do not fight
 LSP completion. Both use the same insert-mode keys instead:
 

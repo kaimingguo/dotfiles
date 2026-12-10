@@ -102,6 +102,11 @@ endif
 "   let g:ai_assistant = 'none'
 " Afterwards g:ai_assistant names the one that was actually loaded.
 "
+" llama.vim is only loaded when its server answers on /health; otherwise a
+" warning is shown and no assistant is loaded.  Start the server and restart
+" Vim, or skip the check with
+"   let g:ai_llama_health_check = 0
+"
 " <Tab> is left to the completion menu (LSP).  Suggestions are accepted with
 "   <C-l>  the whole suggestion
 "   <C-j>  the current line
@@ -126,6 +131,32 @@ if g:ai_assistant ==# 'copilot'
   let g:ai_assistant = 'none'
 endif
 
+" Ask the server that llama.vim would talk to for its health.  Any HTTP
+" answer counts: llama-server replies 503 while it is still loading a model.
+function! s:LlamaServerRunning() abort
+  if !get(g:, 'ai_llama_health_check', 1) | return 1 | endif
+  if !executable('curl') | return 0 | endif
+  let l:endpoint = get(get(g:, 'llama_config', {}), 'endpoint_fim',
+        \ 'http://127.0.0.1:8012/infill')
+  let l:url = substitute(l:endpoint, '\v^(\a+://[^/]+).*$', '\1', '') . '/health'
+  try
+    call system('curl --silent --connect-timeout 1 --max-time 2 '
+          \ . shellescape(l:url))
+    return v:shell_error == 0
+  catch
+    return 0
+  endtry
+endfunction
+
+" Do not fall back to Copilot here: a local server that is merely stopped
+" must not silently send the buffer to a remote service instead.
+if g:ai_assistant ==# 'llama' && !s:LlamaServerRunning()
+  echohl WarningMsg
+  echomsg 'llama.vim not loaded: llama-server is not answering'
+  echohl None
+  let g:ai_assistant = 'none'
+endif
+
 " The settings must exist before :packadd sources the plugin.
 if g:ai_assistant ==# 'llama'
   " Settings from ~/.vim_profile win.  Cycling (off unless n_cmpl > 1) loses
@@ -147,6 +178,7 @@ else
 endif
 
 delfunction s:CopilotNode
+delfunction s:LlamaServerRunning
 
 " vint: -ProhibitAbbreviationOption
 let &cpo = s:save_cpo
