@@ -38,7 +38,7 @@ let g:lightline = {
       \ },
       \ 'tabline': {
       \   'left': [ ['buffers'] ],
-      \   'right': [ ['close'] ]
+      \   'right': []
       \ },
       \ 'component_function': {
       \   'gitbranch': 'LightlineGitBranch',
@@ -53,6 +53,12 @@ let g:lightline = {
       \   'buffers': 'tabsel'
       \ }
       \ }
+
+" The tab line lists buffers (no tab pages are used); without
+" lightline-bufferline it stays hidden.
+if s:HasPack('lightline.vim') && s:HasPack('lightline-bufferline')
+  set showtabline=2
+endif
 
 if s:HasPack('lightline.vim')
   function! LightlineGitBranch() abort

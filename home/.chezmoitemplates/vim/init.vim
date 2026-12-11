@@ -136,9 +136,10 @@ if !has('gui_running') && !has('nvim')
   let &t_EI = "\<esc>[1 q"
 endif
 
-" Buffer and tab behavior
-set switchbuf=useopen,usetab,newtab
-set showtabline=2
+" Buffers only, no tab pages: jumps reuse a window already showing the
+" buffer and never open a tab.  The tab line lists buffers instead (see
+" after/plugin/extensions.vim).
+set switchbuf=useopen
 set laststatus=2
 set cmdheight=1
 set ruler

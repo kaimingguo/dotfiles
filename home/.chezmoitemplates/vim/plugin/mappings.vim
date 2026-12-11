@@ -105,18 +105,11 @@ nnoremap [b :bprevious<cr>
 nnoremap ]b :bnext<cr>
 nnoremap [B :bfirst<cr>
 nnoremap ]B :blast<cr>
-nnoremap [t :tabprevious<cr>
-nnoremap ]t :tabnext<cr>
-nnoremap [T :tabfirst<cr>
-nnoremap ]T :tablast<cr>
 
 nnoremap <leader>e :edit<space>
-nnoremap <leader>E :tabedit<space>
 noremap <leader>t :edit <C-r>=expand('%:p:h') . '/'<cr>
-noremap <leader><S-t> :tabedit <C-r>=expand('%:p:h') . '/'<cr>
 
 noremap <silent> <leader>x :Bclose<cr>
-noremap <silent> <leader><S-x> :tabclose<cr>
 
 ""
 " Switch the buffer's indent width. (Not <leader>t2 etc.: with 'notimeout'
