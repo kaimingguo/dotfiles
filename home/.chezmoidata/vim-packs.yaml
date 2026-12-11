@@ -17,3 +17,13 @@ vimPacks:
     dir: opt
   - repo: itchyny/lightline.vim
   - repo: mengelbrecht/lightline-bufferline
+
+  # Language servers: vim-lsp is the client, vim-lsp-settings configures
+  # and installs servers (:LspInstallServer), asyncomplete shows the
+  # completion menu as you type, fed by the LSP and the open buffers.
+  - repo: prabirshrestha/async.vim
+  - repo: prabirshrestha/vim-lsp
+  - repo: mattn/vim-lsp-settings
+  - repo: prabirshrestha/asyncomplete.vim
+  - repo: prabirshrestha/asyncomplete-lsp.vim
+  - repo: prabirshrestha/asyncomplete-buffer.vim

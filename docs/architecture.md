@@ -320,7 +320,7 @@ Windows. To serve both from one copy:
 | File (`.chezmoitemplates/vim/`) | Purpose |
 | ------------------------------- | ------- |
 | `init.vim`                      | options: editing, display, completion, undo/cache directory, clipboard, grep |
-| `after/plugin/extensions.vim`   | configuration of the third-party packages: lightline, AI assistant selection |
+| `after/plugin/extensions.vim`   | configuration of the third-party packages: lightline, language servers and completion, AI assistant selection |
 | `plugin/mappings.vim`           | key mappings (leader is Space) |
 | `plugin/commands.vim`           | user commands (`:Bclose`) |
 | `plugin/autocmds.vim`           | autocommands |
@@ -351,6 +351,40 @@ A package entry has:
 chezmoi does not delete externals that drop out of the list or move
 between `start/` and `opt/`. Delete the stale directory under `pack/`
 by hand, otherwise Vim keeps loading it.
+
+#### Language servers and completion
+
+| Package                   | Role |
+| ------------------------- | ---- |
+| `vim-lsp`                 | LSP client |
+| `async.vim`               | job helpers used by the LSP packages |
+| `vim-lsp-settings`        | server configurations; `:LspInstallServer` installs the server for the current file type |
+| `asyncomplete.vim`        | completion menu that opens while typing |
+| `asyncomplete-lsp.vim`    | completion source: the language server |
+| `asyncomplete-buffer.vim` | completion source: words from open buffers |
+
+A server is used when vim-lsp-settings finds it, either installed with
+`:LspInstallServer` (under `~/.local/share/vim-lsp-settings/servers`)
+or already on the `PATH` (for example `clangd`, `rust-analyzer`).
+`:LspStatus` shows what is running.
+
+These keys are buffer-local and exist only in buffers with a running
+server; elsewhere they keep their normal Vim meaning:
+
+| Key                 | Action |
+| ------------------- | ------ |
+| `gd` `gr` `gi` `gt` | definition, references, implementation, type definition |
+| `gs` `gS`           | document / workspace symbols |
+| `K`                 | hover documentation |
+| `[g` `]g`           | previous / next diagnostic |
+| `<leader>rn`        | rename |
+| `<leader>ca`        | code action |
+| `<leader>cf`        | format the buffer, or the selection in visual mode |
+
+In the completion menu, `Tab` / `Shift-Tab` move through the entries,
+`Enter` or `Ctrl-y` accepts and `Ctrl-e` closes it. The menu never
+inserts or selects an entry on its own (`noinsert,noselect` are added to
+`completeopt`).
 
 #### AI assistant
 

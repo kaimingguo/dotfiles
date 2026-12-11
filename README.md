@@ -86,6 +86,11 @@ let g:ai_assistant = 'copilot'   " or 'llama', or 'none'
 Suggestions are accepted with `Ctrl-l` (whole suggestion) or `Ctrl-j`
 (current line); `Tab` stays with the completion menu.
 
+Language servers run through vim-lsp, with completion as you type from
+the server and the open buffers. Run `:LspInstallServer` in a file to
+install its server; servers already on the `PATH` are used as they are.
+See [docs/architecture.md](docs/architecture.md) for the key bindings.
+
 ## Daily use
 
 ```sh

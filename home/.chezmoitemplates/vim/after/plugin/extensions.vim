@@ -86,11 +86,89 @@ if s:HasPack('lightline.vim')
     return l:last['server'] . ': ' . l:last['message']
   endfunction
 
-  if has('autocmds')
+  if has('autocmd')
     augroup auto_lightline
       autocmd!
       autocmd User lsp_progress_updated call lightline#update()
       autocmd BufWritePost,TextChanged,TextChangedI * call lightline#update()
+    augroup END
+  endif
+endif
+
+" ----------------------------------------------------------------------------
+" Language servers: vim-lsp, vim-lsp-settings, asyncomplete
+" ----------------------------------------------------------------------------
+
+" Install a server for the current file type with :LspInstallServer
+" (vim-lsp-settings); :LspStatus shows what is running.
+if s:HasPack('vim-lsp')
+  let g:lsp_use_native_client = 1           " Vim's own channel, when supported
+  let g:lsp_diagnostics_echo_cursor = 1     " message of the diagnostic under the cursor
+  let g:lsp_diagnostics_virtual_text_enabled = 0
+  let g:lsp_preview_float = 1
+  let g:lsp_documentation_float_docked = 1
+  let g:lsp_format_sync_timeout = 1000
+  let g:lsp_inlay_hints_enabled = 0
+  let g:lsp_semantic_enabled = 0
+  let g:lsp_code_actions_use_popup_menu = 1
+  let g:lsp_work_done_progress_enabled = 1  " feeds lightline's lsp_progress
+
+  " Buffer-local, and only where a server is attached; elsewhere the keys
+  " keep their usual meaning.
+  function! s:OnLspBufferEnabled() abort
+    setlocal omnifunc=lsp#complete
+    setlocal signcolumn=yes
+    if exists('+tagfunc') | setlocal tagfunc=lsp#tagfunc | endif
+    nmap <buffer> gd <Plug>(lsp-definition)
+    nmap <buffer> gr <Plug>(lsp-references)
+    nmap <buffer> gi <Plug>(lsp-implementation)
+    nmap <buffer> gt <Plug>(lsp-type-definition)
+    nmap <buffer> gs <Plug>(lsp-document-symbol-search)
+    nmap <buffer> gS <Plug>(lsp-workspace-symbol-search)
+    nmap <buffer> K <Plug>(lsp-hover)
+    nmap <buffer> [g <Plug>(lsp-previous-diagnostic)
+    nmap <buffer> ]g <Plug>(lsp-next-diagnostic)
+    nmap <buffer> <leader>rn <Plug>(lsp-rename)
+    nmap <buffer> <leader>ca <Plug>(lsp-code-action-float)
+    nmap <buffer> <leader>cf <Plug>(lsp-document-format)
+    xmap <buffer> <leader>cf <Plug>(lsp-document-range-format)
+  endfunction
+
+  augroup lsp_install
+    autocmd!
+    autocmd User lsp_buffer_enabled call s:OnLspBufferEnabled()
+  augroup END
+endif
+
+" Completion menu: <Tab>/<S-Tab> move through it, <CR> or <C-y> accepts,
+" <C-e> closes it.  Outside the menu the keys do what they normally do.
+inoremap <expr> <Tab> pumvisible() ? "\<C-n>" : "\<Tab>"
+inoremap <expr> <S-Tab> pumvisible() ? "\<C-p>" : "\<S-Tab>"
+
+if s:HasPack('asyncomplete.vim')
+  " Keep the 'completeopt' from init.vim ('popup' for documentation); the
+  " menu must not insert or select anything on its own while typing.
+  let g:asyncomplete_auto_completeopt = 0
+  set completeopt+=noinsert,noselect
+
+  inoremap <expr> <CR> pumvisible() ? asyncomplete#close_popup() : "\<CR>"
+  inoremap <expr> <C-y> pumvisible() ? asyncomplete#close_popup() : "\<C-y>"
+  inoremap <expr> <C-e> pumvisible() ? asyncomplete#cancel_popup() : "\<C-e>"
+
+  if s:HasPack('asyncomplete-buffer.vim')
+    function! s:RegisterBufferSource() abort
+      call asyncomplete#register_source(
+            \ asyncomplete#sources#buffer#get_source_options({
+            \   'name': 'buffer',
+            \   'allowlist': ['*'],
+            \   'completor': function('asyncomplete#sources#buffer#completor'),
+            \   'config': {'max_buffer_size': 5000000},
+            \ }))
+    endfunction
+
+    augroup asyncomplete_buffer
+      autocmd!
+      autocmd User asyncomplete_setup call s:RegisterBufferSource()
     augroup END
   endif
 endif

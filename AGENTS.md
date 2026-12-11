@@ -63,6 +63,11 @@ how each component is loaded.
   be set before its `:packadd`.
 - AI suggestions are accepted with `Ctrl-l` and `Ctrl-j` in insert
   mode. Do not map `<Tab>` for them: it belongs to the completion menu.
+- LSP key mappings are buffer-local, set from the `lsp_buffer_enabled`
+  event in `after/plugin/extensions.vim`. Keep them out of
+  `plugin/mappings.vim`. `notimeout` is set, so never add a mapping that
+  is a prefix of another one (for example `<leader>c` next to
+  `<leader>ca`).
 - A file that only applies to some platforms or profiles must also be
   listed in `home/.chezmoiignore`.
 - Scripts in `home/bin/` are POSIX `sh`: no bashisms.
