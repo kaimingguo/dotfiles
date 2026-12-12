@@ -386,6 +386,20 @@ In the completion menu, `Tab` / `Shift-Tab` move through the entries,
 inserts or selects an entry on its own (`noinsert,noselect` are added to
 `completeopt`).
 
+#### Indentation: `vim-sleuth`
+
+`init.vim` sets the global defaults (spaces, `shiftwidth=4`). In each
+buffer vim-sleuth then sets `expandtab`, `shiftwidth` and `tabstop` from,
+in order: a modeline, the nearest `.editorconfig`, the file's own
+indentation, and other files of the same type in the same or parent
+directories. `<leader>i2`, `<leader>i4` and `<leader>i8` still override
+it for the current buffer.
+
+vim-sleuth also applies most other `.editorconfig` keys (`charset`,
+`end_of_line`, `insert_final_newline`, `max_line_length`), so no
+EditorConfig plugin is installed. The one key it ignores is
+`trim_trailing_whitespace`.
+
 #### Vimwiki
 
 `vimwiki` is an `opt` package because it reads its settings while

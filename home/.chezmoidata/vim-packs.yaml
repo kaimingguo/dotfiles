@@ -18,6 +18,11 @@ vimPacks:
   - repo: itchyny/lightline.vim
   - repo: mengelbrecht/lightline-bufferline
 
+  # Per-buffer indentation, guessed from the file itself (or its
+  # neighbours).  It also reads .editorconfig and modelines, which win
+  # over the guess, so no separate EditorConfig plugin is needed.
+  - repo: tpope/vim-sleuth
+
   # Language servers: vim-lsp is the client, vim-lsp-settings configures
   # and installs servers (:LspInstallServer), asyncomplete shows the
   # completion menu as you type, fed by the LSP and the open buffers.
