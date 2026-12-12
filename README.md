@@ -91,6 +91,10 @@ the server and the open buffers. Run `:LspInstallServer` in a file to
 install its server; servers already on the `PATH` are used as they are.
 See [docs/architecture.md](docs/architecture.md) for the key bindings.
 
+[Vimwiki](https://github.com/vimwiki/vimwiki) is included for notes and
+a diary: `<leader>ww` opens the wiki (`~/vimwiki` unless
+`g:vimwiki_list` is set in `~/.vim_profile`).
+
 ## Daily use
 
 ```sh

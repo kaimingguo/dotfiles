@@ -174,6 +174,26 @@ if s:HasPack('asyncomplete.vim')
 endif
 
 " ----------------------------------------------------------------------------
+" Vimwiki
+" ----------------------------------------------------------------------------
+
+" Wikis live in ~/vimwiki unless ~/.vim_profile sets g:vimwiki_list, e.g.
+"   let g:vimwiki_list = [{'path': '~/notes', 'syntax': 'markdown', 'ext': 'md'}]
+" Vimwiki reads its settings while loading, so it is an opt package and
+" everything it needs is set before the :packadd below.
+if s:HasAnyPack('vimwiki')
+  " Its table mappings would take <Tab>/<S-Tab> from the completion menu.
+  let g:vimwiki_key_mappings = extend({'table_mappings': 0},
+        \ get(g:, 'vimwiki_key_mappings', {}))
+  packadd vimwiki
+
+  " Buffers only: drop the global mappings that open a tab page
+  " (<leader>wt index, <leader>w<leader>t diary note).
+  silent! nunmap <leader>wt
+  silent! nunmap <leader>w<leader>t
+endif
+
+" ----------------------------------------------------------------------------
 " AI assistant
 " ----------------------------------------------------------------------------
 

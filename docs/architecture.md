@@ -320,7 +320,7 @@ Windows. To serve both from one copy:
 | File (`.chezmoitemplates/vim/`) | Purpose |
 | ------------------------------- | ------- |
 | `init.vim`                      | options: editing, display, completion, undo/cache directory, clipboard, grep |
-| `after/plugin/extensions.vim`   | configuration of the third-party packages: lightline, language servers and completion, AI assistant selection |
+| `after/plugin/extensions.vim`   | configuration of the third-party packages: lightline, language servers and completion, vimwiki, AI assistant selection |
 | `plugin/mappings.vim`           | key mappings (leader is Space) |
 | `plugin/commands.vim`           | user commands (`:Bclose`) |
 | `plugin/autocmds.vim`           | autocommands |
@@ -385,6 +385,27 @@ In the completion menu, `Tab` / `Shift-Tab` move through the entries,
 `Enter` or `Ctrl-y` accepts and `Ctrl-e` closes it. The menu never
 inserts or selects an entry on its own (`noinsert,noselect` are added to
 `completeopt`).
+
+#### Vimwiki
+
+`vimwiki` is an `opt` package because it reads its settings while
+loading. `after/plugin/extensions.vim` adjusts them and then runs
+`:packadd vimwiki`, so anything set in `~/.vim_profile` (which runs
+earlier) is honoured, for example:
+
+```vim
+let g:vimwiki_list = [{'path': '~/notes', 'syntax': 'markdown', 'ext': 'md'}]
+```
+
+Without `g:vimwiki_list` the wiki is `~/vimwiki` in vimwiki syntax.
+Two defaults are changed:
+
+- Table mappings are off, so `Tab` / `Shift-Tab` keep driving the
+  completion menu in wiki buffers. Format tables with `:VimwikiTable`
+  commands instead.
+- `<leader>wt` and `<leader>w<leader>t`, which open the index or the
+  diary note in a new tab page, are removed. Use `<leader>ww` and
+  `<leader>w<leader>w`.
 
 #### AI assistant
 

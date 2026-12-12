@@ -27,3 +27,8 @@ vimPacks:
   - repo: prabirshrestha/asyncomplete.vim
   - repo: prabirshrestha/asyncomplete-lsp.vim
   - repo: prabirshrestha/asyncomplete-buffer.vim
+
+  # Personal wiki and diary.  `opt` because it reads its settings while
+  # loading; after/plugin/extensions.vim sets them, then runs :packadd.
+  - repo: vimwiki/vimwiki
+    dir: opt
