@@ -400,6 +400,32 @@ vim-sleuth also applies most other `.editorconfig` keys (`charset`,
 EditorConfig plugin is installed. The one key it ignores is
 `trim_trailing_whitespace`.
 
+#### Project search: `ctrlsf.vim`
+
+ctrlsf.vim runs a search with the first of `rg`, `ag`, `pt` or `ack`
+found on the `PATH` and lists the matches with their context in a split.
+The result buffer can be edited: `:w` writes the changes back to the
+files. It is an `opt` package for the same reason as vimwiki: its
+settings are read while it loads, so `after/plugin/extensions.vim` sets
+them (keeping any from `~/.vim_profile`) and then runs `:packadd`.
+
+Changed defaults:
+
+- Searches start at the project root, the nearest directory with a VCS
+  marker such as `.git` (`g:ctrlsf_default_root = 'project+fw'`), and the
+  cursor moves to the result window.
+- `t` and `T` in the result window, which open a match in a tab page,
+  are removed.
+
+| Key                  | Action |
+| -------------------- | ------ |
+| `<leader>ff`         | prompt for a pattern (`:CtrlSF `); in visual mode, search for the selection |
+| `<leader>fw`         | put the word under the cursor on the prompt |
+| `<leader>fo`         | open or close the result window |
+
+In the result window `Enter` / `o` opens a match, `p` previews it, `M`
+switches between the normal and compact views and `q` closes it.
+
 #### Vimwiki
 
 `vimwiki` is an `opt` package because it reads its settings while

@@ -23,6 +23,12 @@ vimPacks:
   # over the guess, so no separate EditorConfig plugin is needed.
   - repo: tpope/vim-sleuth
 
+  # Project-wide search (rg, ag, pt or ack) with the matches shown in
+  # context in an editable buffer; :w writes the edits back to the files.
+  # `opt` like vimwiki: its settings are read while it loads.
+  - repo: dyng/ctrlsf.vim
+    dir: opt
+
   # Language servers: vim-lsp is the client, vim-lsp-settings configures
   # and installs servers (:LspInstallServer), asyncomplete shows the
   # completion menu as you type, fed by the LSP and the open buffers.

@@ -174,6 +174,32 @@ if s:HasPack('asyncomplete.vim')
 endif
 
 " ----------------------------------------------------------------------------
+" CtrlSF: search the project, edit the matches in place
+" ----------------------------------------------------------------------------
+
+" The backend is the first of rg, ag, pt, ack found on the PATH (set
+" g:ctrlsf_backend in ~/.vim_profile to choose).  In the result window
+" <CR>/o opens a match, p previews it, M switches the view, q closes it;
+" editing the results and :w changes the files.  It reads its settings
+" while loading, so it is an opt package loaded after they are set.
+if s:HasAnyPack('ctrlsf.vim')
+  " Search from the project root (the nearest VCS directory) instead of
+  " the current directory, and move the cursor to the result window.
+  let g:ctrlsf_default_root = get(g:, 'ctrlsf_default_root', 'project+fw')
+  let g:ctrlsf_auto_focus = get(g:, 'ctrlsf_auto_focus', {'at': 'start'})
+
+  " Buffers only: no keys that open a match in a tab page.
+  let g:ctrlsf_mapping = extend({'tab': '', 'tabb': ''},
+        \ get(g:, 'ctrlsf_mapping', {}))
+  packadd ctrlsf.vim
+
+  nmap <leader>ff <Plug>CtrlSFPrompt
+  xmap <leader>ff <Plug>CtrlSFVwordPath
+  nmap <leader>fw <Plug>CtrlSFCwordPath
+  nnoremap <silent> <leader>fo :CtrlSFToggle<cr>
+endif
+
+" ----------------------------------------------------------------------------
 " Vimwiki
 " ----------------------------------------------------------------------------
 
