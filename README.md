@@ -92,6 +92,12 @@ the server and the open buffers. Run `:LspInstallServer` in a file to
 install its server; servers already on the `PATH` are used as they are.
 See [docs/architecture.md](docs/architecture.md) for the key bindings.
 
+Git is covered by [vim-fugitive](https://github.com/tpope/vim-fugitive)
+(`<leader>gs` status, `<leader>gb` blame, `<leader>gd` diff) and
+[vim-gitgutter](https://github.com/airblade/vim-gitgutter) (changed
+lines in the sign column; `]c` / `[c` jump between hunks, `<leader>ga`
+stages one).
+
 [ctrlsf.vim](https://github.com/dyng/ctrlsf.vim) searches the project
 (with `rg`, `ag` or `ack`) and shows the matches in an editable buffer:
 `<leader>ff` prompts for a pattern, `<leader>fw` starts a search for

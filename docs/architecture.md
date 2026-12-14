@@ -432,6 +432,36 @@ vim-sleuth also applies most other `.editorconfig` keys (`charset`,
 EditorConfig plugin is installed. The one key it ignores is
 `trim_trailing_whitespace`.
 
+#### Git: `vim-fugitive` and `vim-gitgutter`
+
+The two do different jobs and are both installed:
+
+- vim-fugitive runs Git inside Vim: `:Git` (an interactive status
+  window for staging and committing), `:Git blame`, `:Gdiffsplit`,
+  `:Gclog` and any other `:Git <command>`. It also gives lightline its
+  branch name (`FugitiveHead()`).
+- vim-gitgutter marks added, changed and removed lines in the sign
+  column and acts on one hunk at a time: preview, stage, undo, jump.
+
+vim-gitgutter is an `opt` package, loaded only when `git` is on the
+`PATH` (otherwise it warns at every start). With it, `signcolumn=yes`
+is set so the text does not shift as signs come and go. Its own keys
+are turned off (`g:gitgutter_map_keys = 0`): they include `<leader>hp`,
+`<leader>hs` and `<leader>hu`, which with `notimeout` would make
+`<leader>h` wait for another key. All Git keys use `<leader>g` instead:
+
+| Key                  | Action |
+| -------------------- | ------ |
+| `<leader>gs`         | `:Git` status window (`-` stages, `cc` commits, `g?` lists keys) |
+| `<leader>gd`         | `:Gdiffsplit`, the file against the index |
+| `<leader>gb`         | `:Git blame` |
+| `<leader>gl`         | `:0Gclog`, the history of the current file in the quickfix list |
+| `]c` `[c`            | next / previous hunk (in diff mode, next / previous change as usual) |
+| `<leader>gp`         | preview the hunk under the cursor |
+| `<leader>ga`         | stage the hunk, or the selected lines in visual mode |
+| `<leader>gu`         | undo the hunk |
+| `ic` `ac`            | text objects for a hunk (`dic`, `vac`) |
+
 #### Project search: `ctrlsf.vim`
 
 ctrlsf.vim runs a search with the first of `rg`, `ag`, `pt` or `ack`

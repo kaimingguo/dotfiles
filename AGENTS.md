@@ -59,8 +59,9 @@ how each component is loaded.
 - Third-party Vim plugins are declared in
   `home/.chezmoidata/vim-packs.yaml` and cloned as chezmoi externals.
   Do not vendor plugin code into the repository. Plugins that must not
-  load together (the AI assistants) and plugins whose settings are read
-  while loading (vimwiki, ctrlsf.vim) are `dir: opt` and are loaded with
+  load together (the AI assistants), plugins whose settings are read
+  while loading (vimwiki, ctrlsf.vim) and plugins that need an external
+  tool (vim-gitgutter needs `git`) are `dir: opt` and are loaded with
   `:packadd`.
 - Configuration of third-party Vim packages goes in
   `after/plugin/extensions.vim`, guarded by its `s:HasPack()` /

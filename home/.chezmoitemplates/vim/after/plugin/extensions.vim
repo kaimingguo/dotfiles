@@ -174,6 +174,41 @@ if s:HasPack('asyncomplete.vim')
 endif
 
 " ----------------------------------------------------------------------------
+" Git: vim-fugitive, vim-gitgutter
+" ----------------------------------------------------------------------------
+
+" All under <leader>g: gitgutter's own <leader>h* keys would clash with
+" <leader>h (plugin/mappings.vim), since 'notimeout' is set.
+if s:HasPack('vim-fugitive')
+  nnoremap <silent> <leader>gs :Git<cr>
+  nnoremap <silent> <leader>gd :Gdiffsplit<cr>
+  nnoremap <silent> <leader>gb :Git blame<cr>
+  nnoremap <silent> <leader>gl :0Gclog<cr>
+endif
+
+" gitgutter warns at start-up when git is missing, so it is an opt
+" package loaded only where git exists.
+if s:HasAnyPack('vim-gitgutter') && executable('git')
+  let g:gitgutter_map_keys = 0
+  packadd vim-gitgutter
+
+  " A fixed sign column, so the text does not shift as hunks come and go.
+  set signcolumn=yes
+
+  " In diff mode ]c / [c keep their usual meaning.
+  nmap ]c <Plug>(GitGutterNextHunk)
+  nmap [c <Plug>(GitGutterPrevHunk)
+  nmap <leader>gp <Plug>(GitGutterPreviewHunk)
+  nmap <leader>ga <Plug>(GitGutterStageHunk)
+  xmap <leader>ga <Plug>(GitGutterStageHunk)
+  nmap <leader>gu <Plug>(GitGutterUndoHunk)
+  omap ic <Plug>(GitGutterTextObjectInnerPending)
+  omap ac <Plug>(GitGutterTextObjectOuterPending)
+  xmap ic <Plug>(GitGutterTextObjectInnerVisual)
+  xmap ac <Plug>(GitGutterTextObjectOuterVisual)
+endif
+
+" ----------------------------------------------------------------------------
 " CtrlSF: search the project, edit the matches in place
 " ----------------------------------------------------------------------------
 

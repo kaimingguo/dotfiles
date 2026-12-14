@@ -23,6 +23,14 @@ vimPacks:
   # over the guess, so no separate EditorConfig plugin is needed.
   - repo: tpope/vim-sleuth
 
+  # Git: fugitive runs Git inside Vim (:Git, blame, diff, staging);
+  # gitgutter marks changed lines in the sign column and works on hunks.
+  # gitgutter is `opt`: it is only loaded where git is installed, after
+  # its settings are made.
+  - repo: tpope/vim-fugitive
+  - repo: airblade/vim-gitgutter
+    dir: opt
+
   # Project-wide search (rg, ag, pt or ack) with the matches shown in
   # context in an editable buffer; :w writes the edits back to the files.
   # `opt` like vimwiki: its settings are read while it loads.
