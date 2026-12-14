@@ -18,6 +18,7 @@ configuration on native Windows, are skipped there.
 | Git         | `~/.config/git/config` (`~/AppData/Local/git/config` on native Windows, where `~/.config` is a link to `AppData/Local`), with separate personal and work identities and GPG signing |
 | Vim         | `~/.vim/` and `~/.vimrc` (`~/vimfiles/` and `~/_vimrc` on native Windows), with plugins cloned as native packages |
 | tmux        | `~/.tmux.conf`: vi keys, system clipboard, fzf popups        |
+| PowerShell  | one profile for PowerShell 7 and Windows PowerShell 5.1 (on Windows only when Documents is not in OneDrive) |
 | GnuPG       | `~/.gnupg/gpg-agent.conf` (native pinentry on macOS; not managed on Windows) |
 | fzf         | `~/.config/fzf/`, shared by bash and tcsh, plus helpers in `~/bin` (`vg`, `fkill`, `fzf-select`, `fzf-preview`, `tmux-fzf-window`) |
 | Other tools | `~/.config/ripgrep/config`, `~/.config/pycodestyle`          |

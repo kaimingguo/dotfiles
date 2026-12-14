@@ -35,6 +35,9 @@ Nothing here is symlinked: `chezmoi apply` copies or renders each file.
     │   ├── git/
     │   └── ripgrep/
     ├── dot_pycodestyle.tmpl  # -> ~/.pycodestyle (native Windows only)
+    ├── Documents/            # -> ~/Documents (native Windows, not OneDrive)
+    │   ├── PowerShell/
+    │   └── WindowsPowerShell/
     ├── dot_bashrc.tmpl       # -> ~/.bashrc
     ├── dot_bash_logout       # -> ~/.bash_logout
     ├── dot_profile.tmpl      # -> ~/.profile
@@ -143,6 +146,8 @@ template that removes the ones that do not apply to this machine.
 | Windows (native or MSYS)          | `~/.cshrc`, `~/.login`, `~/.config/csh/`, `~/.gnupg/` |
 | native Windows                    | `~/bin/`, `~/.profile`, `~/.bashrc`, `~/.bash_logout`, `~/.tmux.conf`, `~/.vim/`, `~/.vimrc`, all of `~/.config/` |
 | everything except native Windows  | `~/vimfiles/`, `~/_vimrc`, `~/AppData/`, `~/.pycodestyle`, the `link-config.ps1` script |
+| Documents is not `~/Documents` (OneDrive), or not native Windows | `~/Documents/` |
+| Windows, or `pwsh` not installed  | `~/.config/powershell/` |
 
 When a new file only makes sense on some platforms, add it here as
 well.
@@ -287,6 +292,33 @@ integration.
 | `tmux-fzf-window`                | switch to any tmux window |
 
 All helper scripts are POSIX `sh`, so they work from either shell.
+
+### PowerShell: `.chezmoitemplates/powershell/`
+
+`powershell/profile.ps1` is one profile for PowerShell 7 and Windows
+PowerShell 5.1. It must stay ASCII, because Windows PowerShell reads a
+file without a byte order mark as ANSI.
+
+| Platform | Deployed to |
+| -------- | ----------- |
+| native Windows, Documents not redirected | `~/Documents/PowerShell/` and `~/Documents/WindowsPowerShell/`, as `Microsoft.PowerShell_profile.ps1` |
+| native Windows, Documents in OneDrive | nothing |
+| Linux, macOS with `pwsh` | `~/.config/powershell/Microsoft.PowerShell_profile.ps1` |
+| MSYS, WSL without `pwsh` | nothing |
+
+On Windows PowerShell reads its profile only from the Documents folder,
+and OneDrive moves that folder into the OneDrive folder when it backs
+Documents up. chezmoi targets have a fixed path, and a file in a synced
+folder would be written both by chezmoi and by OneDrive from other
+machines. `.chezmoiignore` therefore reads the Documents location from
+the registry (`HKCU\...\User Shell Folders`, value `Personal`) and
+manages `~/Documents` only when it is `%USERPROFILE%\Documents`. On a
+machine whose Documents is in OneDrive the profile is left to OneDrive.
+
+Settings that do not belong in the repository go in
+`private-profile.ps1` next to `$PROFILE`; the profile loads it when it
+exists. `powershell.config.json` and the `Modules` and `Scripts`
+folders are not managed.
 
 ### GnuPG: `private_dot_gnupg/`
 

@@ -52,6 +52,10 @@ how each component is loaded.
   Windows `~/.config` is a link to `AppData/Local` that chezmoi must not
   manage, so never add a `symlink_dot_config` (it collides with
   `dot_config/`) and never make `AppData` an `exact_` directory.
+- The PowerShell profile is `home/.chezmoitemplates/powershell/profile.ps1`.
+  It must stay ASCII (Windows PowerShell 5.1 reads it as ANSI) and work
+  in both editions. Its Windows stubs live under `home/Documents/`, which
+  `.chezmoiignore` skips when Documents is redirected to OneDrive.
 - Third-party Vim plugins are declared in
   `home/.chezmoidata/vim-packs.yaml` and cloned as chezmoi externals.
   Do not vendor plugin code into the repository. Plugins that must not

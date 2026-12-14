@@ -2,6 +2,19 @@
 {{- $windows := eq .chezmoi.os "windows" -}}
 {{- $native := and $windows (eq .runtime "native") -}}
 
+{{- /*
+  Where Windows keeps the Documents folder.  OneDrive moves it into the
+  OneDrive folder when it backs Documents up; chezmoi only writes to it
+  when it is still ~/Documents.
+*/ -}}
+{{- $localDocuments := false -}}
+{{- if $native -}}
+{{-   $reg := output "reg" "query" `HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders` "/v" "Personal" -}}
+{{-   $documents := regexReplaceAll `(?s).*REG_(?:EXPAND_)?SZ[ \t]+([^\r\n]*).*` $reg "${1}" | trim | lower -}}
+{{-   $home := joinPath .chezmoi.homeDir "Documents" | replace "/" "\\" | lower -}}
+{{-   $localDocuments = or (eq $documents `%userprofile%\documents`) (eq $documents $home) -}}
+{{- end -}}
+
 {{- if and (not $features.work) $features.personal }}
 .config/git/config-work
 AppData/Local/git/config-work
@@ -44,6 +57,21 @@ bin/**
 AppData
 AppData/**
 .chezmoiscripts/link-config.ps1
+{{- end }}
+
+{{/*
+  PowerShell reads its profile from Documents on Windows: deployed only on
+  native Windows when Documents is not redirected (to OneDrive or
+  elsewhere).  Linux and macOS read ~/.config/powershell when pwsh is
+  installed.
+*/}}
+{{- if not $localDocuments }}
+Documents
+Documents/**
+{{- end }}
+{{- if or $windows (not (lookPath "pwsh")) }}
+.config/powershell
+.config/powershell/**
 {{- end }}
 
 {{/*
