@@ -354,9 +354,10 @@ Windows. To serve both from one copy:
 | `init.vim`                      | options: editing, display, completion, undo/cache directory, clipboard, grep |
 | `after/plugin/extensions.vim`   | configuration of the third-party packages: lightline, language servers and completion, vimwiki, AI assistant selection |
 | `plugin/mappings.vim`           | key mappings (leader is Space) |
-| `plugin/commands.vim`           | user commands (`:Bclose`) |
+| `plugin/commands.vim`           | user commands (`:Bclose`, `:Claude`, `:Codex`) |
 | `plugin/autocmds.vim`           | autocommands |
-| `autoload/buffer.vim`           | functions behind the commands |
+| `autoload/buffer.vim`           | `:Bclose` |
+| `autoload/agent.vim`            | coding agents in a tmux pane or a terminal window |
 
 To change Vim behaviour, edit the file under `.chezmoitemplates/vim/`.
 To add a file, add it there **and** add a stub with the same relative
@@ -541,6 +542,42 @@ LSP completion. Both use the same insert-mode keys instead:
 | -------- | ------ |
 | `Ctrl-l` | accept the whole suggestion |
 | `Ctrl-j` | accept the current line |
+
+#### Coding agents: `autoload/agent.vim`
+
+`:Claude` and `:Codex` run Claude Code or Codex beside the editor. This
+is the repository's own code, not a package. Inside tmux the agent gets
+a new tmux pane split from Vim's pane; outside tmux it runs in a Vim
+`:terminal` window. Either way it starts in Vim's current directory.
+
+| Command               | Runs |
+| --------------------- | ---- |
+| `:Claude [args]`      | `claude --continue`: the latest conversation in this directory, or a new one when there is none |
+| `:Claude new [args]`  | `claude`: a new conversation |
+| `:Claude resume [args]` | `claude --resume`: pick a conversation |
+| `:Codex ...`          | the same with `codex resume --last`, `codex` and `codex resume` |
+
+Further arguments go to the agent as typed (`:Claude new --model opus`).
+"No conversation" is detected only by the exit status: when
+`--continue` fails, a new conversation starts in the same pane.
+
+Placement, from `~/.vim_profile` or `~/.vim_after`:
+
+| Variable               | Default | Meaning |
+| ---------------------- | ------- | ------- |
+| `g:agent_position`     | `right` | `right` or `bottom`; `:Claude!` uses the other side |
+| `g:agent_size`         | `40`    | percentage of the screen width (right) or height (bottom) |
+| `g:agent_startup_delay` | `3000` | ms to wait for a new agent before typing a file reference |
+
+| Key                  | Action |
+| -------------------- | ------ |
+| `<leader>ac` `<leader>aC` | `:Claude`, `:Claude new` |
+| `<leader>ax` `<leader>aX` | `:Codex`, `:Codex new` |
+| `<leader>aa`         | type `@file` (or `@file#L10-20` for the selected lines in visual mode) into the agent used last, starting it if needed |
+
+In the `:terminal` window `Esc` and `Ctrl-c` go to the agent (`Esc`
+interrupts Claude Code), overriding the global terminal mappings; leave
+Terminal mode with `Ctrl-\ Ctrl-n` and change window with `Ctrl-w`.
 
 ### tmux: `dot_tmux.conf`
 

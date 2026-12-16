@@ -112,6 +112,17 @@ noremap <leader>t :edit <C-r>=expand('%:p:h') . '/'<cr>
 noremap <silent> <leader>x :Bclose<cr>
 
 ""
+" Coding agents: lowercase continues the latest conversation, uppercase
+" starts a new one.  <leader>aa adds the file (normal) or the selected
+" lines (visual) to the agent used last, starting it if needed.
+nnoremap <silent> <leader>ac :Claude<cr>
+nnoremap <silent> <leader>aC :Claude new<cr>
+nnoremap <silent> <leader>ax :Codex<cr>
+nnoremap <silent> <leader>aX :Codex new<cr>
+nnoremap <silent> <leader>aa :<C-u>call agent#Add('', 0, 0, 0)<cr>
+xnoremap <silent> <leader>aa :<C-u>call agent#Add('', 1, line("'<"), line("'>"))<cr>
+
+""
 " Switch the buffer's indent width. (Not <leader>t2 etc.: with 'notimeout'
 " any mapping that extends <leader>t would make <leader>t wait forever.)
 nnoremap <silent> <leader>i2 :setlocal shiftwidth=2 softtabstop=-1<cr>

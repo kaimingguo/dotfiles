@@ -87,6 +87,13 @@ let g:ai_assistant = 'copilot'   " or 'llama', or 'none'
 Suggestions are accepted with `Ctrl-l` (whole suggestion) or `Ctrl-j`
 (current line); `Tab` stays with the completion menu.
 
+`:Claude` and `:Codex` open Claude Code or Codex beside Vim: in a tmux
+pane when Vim runs inside tmux, otherwise in a `:terminal` window, on
+the right (or at the bottom with `let g:agent_position = 'bottom'`).
+They continue the latest conversation; `:Claude new` starts a new one
+and `:Claude resume` picks one. `<leader>aa` sends the current file, or
+the selected lines, to the agent.
+
 Language servers run through vim-lsp, with completion as you type from
 the server and the open buffers. Run `:LspInstallServer` in a file to
 install its server; servers already on the `PATH` are used as they are.
