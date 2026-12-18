@@ -99,16 +99,20 @@ the server and the open buffers. Run `:LspInstallServer` in a file to
 install its server; servers already on the `PATH` are used as they are.
 See [docs/architecture.md](docs/architecture.md) for the key bindings.
 
+[vim-surround](https://github.com/tpope/vim-surround) adds, changes
+and deletes surrounding quotes, brackets and tags (`ysiw"`, `cs"'`,
+`ds(`), and [vim-repeat](https://github.com/tpope/vim-repeat) lets `.`
+repeat them.
+
 Git is covered by [vim-fugitive](https://github.com/tpope/vim-fugitive)
 (`<leader>gs` status, `<leader>gb` blame, `<leader>gd` diff) and
 [vim-gitgutter](https://github.com/airblade/vim-gitgutter) (changed
 lines in the sign column; `]c` / `[c` jump between hunks, `<leader>ga`
 stages one).
 
-[ctrlsf.vim](https://github.com/dyng/ctrlsf.vim) searches the project
-(with `rg`, `ag` or `ack`) and shows the matches in an editable buffer:
-`<leader>ff` prompts for a pattern, `<leader>fw` starts a search for
-the word under the cursor.
+[fzf.vim](https://github.com/junegunn/fzf.vim) picks files (`Ctrl-p`),
+buffers (`<leader>b`) and `rg` matches (`<leader>fg`) with fzf, using
+the same fzf settings as the shells; it needs `fzf` on the `PATH`.
 
 [Vimwiki](https://github.com/vimwiki/vimwiki) is included for notes and
 a diary: `<leader>ww` opens the wiki (`~/vimwiki` unless

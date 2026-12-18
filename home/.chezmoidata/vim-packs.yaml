@@ -23,6 +23,12 @@ vimPacks:
   # over the guess, so no separate EditorConfig plugin is needed.
   - repo: tpope/vim-sleuth
 
+  # Add, change and delete surrounding quotes, brackets and tags:
+  # ys{motion}{char}, cs{old}{new}, ds{char}, S{char} in visual mode.
+  # vim-repeat lets `.` repeat them (and other plugin maps).
+  - repo: tpope/vim-surround
+  - repo: tpope/vim-repeat
+
   # Git: fugitive runs Git inside Vim (:Git, blame, diff, staging);
   # gitgutter marks changed lines in the sign column and works on hunks.
   # gitgutter is `opt`: it is only loaded where git is installed, after
@@ -31,10 +37,12 @@ vimPacks:
   - repo: airblade/vim-gitgutter
     dir: opt
 
-  # Project-wide search (rg, ag, pt or ack) with the matches shown in
-  # context in an editable buffer; :w writes the edits back to the files.
-  # `opt` like vimwiki: its settings are read while it loads.
-  - repo: dyng/ctrlsf.vim
+  # fzf pickers (files, buffers, rg, history, ...).  junegunn/fzf only
+  # provides the base Vim plugin (fzf#run); the fzf binary comes from the
+  # system.  Both are `opt`: loaded only when fzf is on the PATH.
+  - repo: junegunn/fzf
+    dir: opt
+  - repo: junegunn/fzf.vim
     dir: opt
 
   # Language servers: vim-lsp is the client, vim-lsp-settings configures

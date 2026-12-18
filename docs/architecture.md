@@ -433,6 +433,22 @@ vim-sleuth also applies most other `.editorconfig` keys (`charset`,
 EditorConfig plugin is installed. The one key it ignores is
 `trim_trailing_whitespace`.
 
+#### Surroundings: `vim-surround` and `vim-repeat`
+
+vim-surround works on the quotes, brackets and tags around text, with
+no configuration:
+
+| Key                | Example | Result |
+| ------------------ | ------- | ------ |
+| `ys{motion}{char}` | `ysiw"` on `word` | `"word"` |
+| `cs{old}{new}`     | `cs"'` on `"word"` | `'word'` |
+| `ds{char}`         | `ds(` on `(word)` | `word` |
+| `S{char}` (visual) | `S<p>` on a selection | `<p>…</p>` |
+
+An opening bracket adds inner spaces (`ysiw(` gives `( word )`), a
+closing one does not. vim-repeat makes `.` repeat these edits. Neither
+clashes with the `yg` / `yv` mappings in `plugin/mappings.vim`.
+
 #### Git: `vim-fugitive` and `vim-gitgutter`
 
 The two do different jobs and are both installed:
@@ -463,31 +479,39 @@ are turned off (`g:gitgutter_map_keys = 0`): they include `<leader>hp`,
 | `<leader>gu`         | undo the hunk |
 | `ic` `ac`            | text objects for a hunk (`dic`, `vac`) |
 
-#### Project search: `ctrlsf.vim`
+#### Fuzzy finder: `fzf.vim`
 
-ctrlsf.vim runs a search with the first of `rg`, `ag`, `pt` or `ack`
-found on the `PATH` and lists the matches with their context in a split.
-The result buffer can be edited: `:w` writes the changes back to the
-files. It is an `opt` package for the same reason as vimwiki: its
-settings are read while it loads, so `after/plugin/extensions.vim` sets
-them (keeping any from `~/.vim_profile`) and then runs `:packadd`.
+fzf.vim needs the base Vim plugin of `junegunn/fzf` (`fzf#run`) and the
+`fzf` binary. Both packages are `opt` and are loaded only when `fzf` is
+on the `PATH`; the binary itself comes from the system package manager,
+not from the cloned repository.
 
-Changed defaults:
+fzf reads the same settings as in the shells: `$FZF_DEFAULT_OPTS_FILE`
+(`~/.config/fzf/config`) and, for `:Files`, `$FZF_DEFAULT_COMMAND`
+(`fd` or `rg`), both exported by the shell configuration. Inside tmux
+the picker opens as a tmux popup, elsewhere as a Vim popup window.
+`ctrl-t` (open in a tab page) is removed from `g:fzf_action`, leaving
+`ctrl-x` / `ctrl-v` for a split; `:Buffers` jumps to a window that
+already shows the buffer.
 
-- Searches start at the project root, the nearest directory with a VCS
-  marker such as `.git` (`g:ctrlsf_default_root = 'project+fw'`), and the
-  cursor moves to the result window.
-- `t` and `T` in the result window, which open a match in a tab page,
-  are removed.
+| Key           | Command    | Picks |
+| ------------- | ---------- | ----- |
+| `Ctrl-p`      | `:Files`   | a file under the current directory |
+| `<leader>b`   | `:Buffers` | an open buffer |
+| `<leader>fg`  | `:Rg`      | a line matching an `rg` search in the project |
+| `<leader>fl`  | `:BLines`  | a line in the current buffer |
+| `<leader>fh`  | `:History` | a recently opened file |
 
-| Key                  | Action |
-| -------------------- | ------ |
-| `<leader>ff`         | prompt for a pattern (`:CtrlSF `); in visual mode, search for the selection |
-| `<leader>fw`         | put the word under the cursor on the prompt |
-| `<leader>fo`         | open or close the result window |
+The other fzf.vim commands (`:GFiles`, `:Commits`, `:Maps`, `:Helptags`,
+...) have no key.
 
-In the result window `Enter` / `o` opens a match, `p` previews it, `M`
-switches between the normal and compact views and `q` closes it.
+To change every match of a search, send the matches to the quickfix
+list and edit them there: in `:Rg`, `Alt-a` selects all and `Enter`
+fills the quickfix list, then
+
+```vim
+:cdo s/old/new/ | update
+```
 
 #### Vimwiki
 

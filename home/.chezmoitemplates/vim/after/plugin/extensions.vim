@@ -209,29 +209,26 @@ if s:HasAnyPack('vim-gitgutter') && executable('git')
 endif
 
 " ----------------------------------------------------------------------------
-" CtrlSF: search the project, edit the matches in place
+" fzf.vim
 " ----------------------------------------------------------------------------
 
-" The backend is the first of rg, ag, pt, ack found on the PATH (set
-" g:ctrlsf_backend in ~/.vim_profile to choose).  In the result window
-" <CR>/o opens a match, p previews it, M switches the view, q closes it;
-" editing the results and :w changes the files.  It reads its settings
-" while loading, so it is an opt package loaded after they are set.
-if s:HasAnyPack('ctrlsf.vim')
-  " Search from the project root (the nearest VCS directory) instead of
-  " the current directory, and move the cursor to the result window.
-  let g:ctrlsf_default_root = get(g:, 'ctrlsf_default_root', 'project+fw')
-  let g:ctrlsf_auto_focus = get(g:, 'ctrlsf_auto_focus', {'at': 'start'})
+" fzf reads the options shared with the shells ($FZF_DEFAULT_OPTS_FILE)
+" and lists files with $FZF_DEFAULT_COMMAND (fd or rg) when the shell set
+" them.  The plugins need the fzf binary, so they are opt packages.
+if s:HasAnyPack('fzf') && s:HasAnyPack('fzf.vim') && executable('fzf')
+  " Buffers only: no ctrl-t (open in a tab page).
+  let g:fzf_action = get(g:, 'fzf_action',
+        \ {'ctrl-x': 'split', 'ctrl-v': 'vsplit'})
+  " :Buffers jumps to a window that already shows the buffer.
+  let g:fzf_vim = extend({'buffers_jump': 1}, get(g:, 'fzf_vim', {}))
+  packadd fzf
+  packadd fzf.vim
 
-  " Buffers only: no keys that open a match in a tab page.
-  let g:ctrlsf_mapping = extend({'tab': '', 'tabb': ''},
-        \ get(g:, 'ctrlsf_mapping', {}))
-  packadd ctrlsf.vim
-
-  nmap <leader>ff <Plug>CtrlSFPrompt
-  xmap <leader>ff <Plug>CtrlSFVwordPath
-  nmap <leader>fw <Plug>CtrlSFCwordPath
-  nnoremap <silent> <leader>fo :CtrlSFToggle<cr>
+  nnoremap <silent> <C-p> :Files<cr>
+  nnoremap <silent> <leader>b :Buffers<cr>
+  nnoremap <silent> <leader>fg :Rg<cr>
+  nnoremap <silent> <leader>fl :BLines<cr>
+  nnoremap <silent> <leader>fh :History<cr>
 endif
 
 " ----------------------------------------------------------------------------
