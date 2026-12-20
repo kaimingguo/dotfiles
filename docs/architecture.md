@@ -354,7 +354,7 @@ Windows. To serve both from one copy:
 | `init.vim`                      | options: editing, display, completion, undo/cache directory, clipboard, grep |
 | `after/plugin/extensions.vim`   | configuration of the third-party packages: lightline, language servers and completion, vimwiki, AI assistant selection |
 | `plugin/mappings.vim`           | key mappings (leader is Space) |
-| `plugin/commands.vim`           | user commands (`:Bclose`, `:Claude`, `:Codex`) |
+| `plugin/commands.vim`           | user commands (`:Bclose`, `:Claude`, `:Codex`, `:Gist` through `gh`) |
 | `plugin/autocmds.vim`           | autocommands |
 | `autoload/buffer.vim`           | `:Bclose` |
 | `autoload/agent.vim`            | coding agents in a tmux pane or a terminal window |

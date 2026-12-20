@@ -94,6 +94,13 @@ They continue the latest conversation; `:Claude new` starts a new one
 and `:Claude resume` picks one. `<leader>aa` sends the current file, or
 the selected lines, to the agent.
 
+`:Gist` shares the buffer, or the selected lines with `:'<,'>Gist`, as
+a secret GitHub gist through the [GitHub CLI](https://cli.github.com/)
+(`gh`, logged in with `gh auth login`); `:Gist!` makes it public, and
+any text after the command becomes its description. The gist URL is
+copied to the clipboard. The command exists only where `gh` is
+installed.
+
 Language servers run through vim-lsp, with completion as you type from
 the server and the open buffers. Run `:LspInstallServer` in a file to
 install its server; servers already on the `PATH` are used as they are.
