@@ -69,7 +69,11 @@ how each component is loaded.
   is missing. A variable that an `opt` package reads while loading must
   be set before its `:packadd`.
 - AI suggestions are accepted with `Ctrl-l` and `Ctrl-j` in insert
-  mode. Do not map `<Tab>` for them: it belongs to the completion menu.
+  mode, and snippets expand and jump with `Ctrl-f` / `Ctrl-b`. Do not
+  map `<Tab>` for either: it belongs to the completion menu.
+- Vim's bundled optional packages (`comment`, `matchit`, `hlyank`) are
+  loaded from `after/plugin/extensions.vim` with `s:HasAnyPack()`, so
+  an older Vim without them still starts cleanly.
 - LSP key mappings are buffer-local, set from the `lsp_buffer_enabled`
   event in `after/plugin/extensions.vim`. Keep them out of
   `plugin/mappings.vim`. `notimeout` is set, so never add a mapping that

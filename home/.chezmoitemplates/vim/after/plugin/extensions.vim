@@ -174,6 +174,44 @@ if s:HasPack('asyncomplete.vim')
 endif
 
 " ----------------------------------------------------------------------------
+" Packages bundled with Vim ($VIMRUNTIME/pack/dist/opt)
+" ----------------------------------------------------------------------------
+
+" gc{motion} / gcc toggle comments: the bundled package (Vim 9.1+), or
+" vim-commentary, which works the same, on an older Vim.
+if s:HasAnyPack('comment')
+  packadd comment
+elseif s:HasAnyPack('vim-commentary')
+  packadd vim-commentary
+endif
+
+" % also jumps between if/else/endif, HTML tags and the like.
+if s:HasAnyPack('matchit')
+  packadd matchit
+endif
+
+" Briefly highlight the text just yanked (g:hlyank_duration, in ms).
+if s:HasAnyPack('hlyank')
+  packadd hlyank
+endif
+
+" ----------------------------------------------------------------------------
+" Snippets: vim-vsnip, vim-vsnip-integ, friendly-snippets
+" ----------------------------------------------------------------------------
+
+" Snippets appear in the completion menu; accepting one (or an LSP item
+" with placeholders) expands it.  <C-f> expands the word before the
+" cursor or jumps to the next placeholder, <C-b> to the previous one.
+" Elsewhere both keys keep their meaning.  Your own snippets live in
+" ~/.vsnip; :VsnipOpen edits the ones for the current file type.
+if s:HasPack('vim-vsnip')
+  imap <expr> <C-f> vsnip#available(1) ? '<Plug>(vsnip-expand-or-jump)' : '<C-f>'
+  smap <expr> <C-f> vsnip#available(1) ? '<Plug>(vsnip-expand-or-jump)' : '<C-f>'
+  imap <expr> <C-b> vsnip#jumpable(-1) ? '<Plug>(vsnip-jump-prev)' : '<C-b>'
+  smap <expr> <C-b> vsnip#jumpable(-1) ? '<Plug>(vsnip-jump-prev)' : '<C-b>'
+endif
+
+" ----------------------------------------------------------------------------
 " Git: vim-fugitive, vim-gitgutter
 " ----------------------------------------------------------------------------
 

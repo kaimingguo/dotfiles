@@ -29,6 +29,18 @@ vimPacks:
   - repo: tpope/vim-surround
   - repo: tpope/vim-repeat
 
+  # gc{motion} / gcc comment lines.  Only for a Vim older than 9.1, which
+  # lacks the bundled `comment` package, so it is `opt`.
+  - repo: tpope/vim-commentary
+    dir: opt
+
+  # Snippets: vsnip expands them, vsnip-integ adds them to the completion
+  # menu and expands the snippets language servers send, and
+  # friendly-snippets provides the collection (VS Code format).
+  - repo: hrsh7th/vim-vsnip
+  - repo: hrsh7th/vim-vsnip-integ
+  - repo: rafamadriz/friendly-snippets
+
   # Git: fugitive runs Git inside Vim (:Git, blame, diff, staging);
   # gitgutter marks changed lines in the sign column and works on hunks.
   # gitgutter is `opt`: it is only loaded where git is installed, after

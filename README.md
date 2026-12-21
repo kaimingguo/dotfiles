@@ -106,6 +106,20 @@ the server and the open buffers. Run `:LspInstallServer` in a file to
 install its server; servers already on the `PATH` are used as they are.
 See [docs/architecture.md](docs/architecture.md) for the key bindings.
 
+Snippets come from [vim-vsnip](https://github.com/hrsh7th/vim-vsnip)
+with the [friendly-snippets](https://github.com/rafamadriz/friendly-snippets)
+collection: they appear in the completion menu, and completing a
+function from a language server fills in its parameters. `Ctrl-f`
+expands a snippet or jumps to the next placeholder, `Ctrl-b` jumps
+back.
+
+`gcc` / `gc{motion}` toggle comments, `%` jumps between matching
+keywords such as `if` / `endif`, and yanked text is briefly
+highlighted: these use the `comment`, `matchit` and `hlyank` packages
+that come with Vim (with
+[vim-commentary](https://github.com/tpope/vim-commentary) on Vim older
+than 9.1).
+
 [vim-surround](https://github.com/tpope/vim-surround) adds, changes
 and deletes surrounding quotes, brackets and tags (`ysiw"`, `cs"'`,
 `ds(`), and [vim-repeat](https://github.com/tpope/vim-repeat) lets `.`

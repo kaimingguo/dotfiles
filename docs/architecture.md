@@ -352,7 +352,7 @@ Windows. To serve both from one copy:
 | File (`.chezmoitemplates/vim/`) | Purpose |
 | ------------------------------- | ------- |
 | `init.vim`                      | options: editing, display, completion, undo/cache directory, clipboard, grep |
-| `after/plugin/extensions.vim`   | configuration of the third-party packages: lightline, language servers and completion, vimwiki, AI assistant selection |
+| `after/plugin/extensions.vim`   | configuration of the third-party packages (lightline, LSP and completion, snippets, Git, fzf, vimwiki, AI assistant selection) and loading of the bundled ones |
 | `plugin/mappings.vim`           | key mappings (leader is Space) |
 | `plugin/commands.vim`           | user commands (`:Bclose`, `:Claude`, `:Codex`, `:Gist` through `gh`) |
 | `plugin/autocmds.vim`           | autocommands |
@@ -418,6 +418,41 @@ In the completion menu, `Tab` / `Shift-Tab` move through the entries,
 `Enter` or `Ctrl-y` accepts and `Ctrl-e` closes it. The menu never
 inserts or selects an entry on its own (`noinsert,noselect` are added to
 `completeopt`).
+
+#### Snippets: `vim-vsnip`, `vim-vsnip-integ`, `friendly-snippets`
+
+| Package             | Role |
+| ------------------- | ---- |
+| `vim-vsnip`         | expands snippets and moves between their placeholders |
+| `vim-vsnip-integ`   | lists snippets in the asyncomplete menu, and tells the language servers that snippets are supported, so completing a function inserts its parameters as placeholders |
+| `friendly-snippets` | the snippet collection (VS Code format, many languages) |
+
+Accepting a snippet or an LSP item with placeholders in the completion
+menu expands it. `Tab` belongs to the menu and `Ctrl-l` / `Ctrl-j` to
+the AI assistant, so snippets use two other insert- and select-mode
+keys; where no snippet applies, both keep their usual meaning:
+
+| Key      | Action |
+| -------- | ------ |
+| `Ctrl-f` | expand the snippet before the cursor, or jump to the next placeholder |
+| `Ctrl-b` | jump to the previous placeholder |
+
+Your own snippets live in `~/.vsnip`, one JSON file per file type;
+`:VsnipOpen` edits the one for the current buffer.
+
+#### Bundled packages: `comment`, `matchit`, `hlyank`
+
+Three optional packages that ship with Vim (`$VIMRUNTIME/pack/dist/opt`)
+are loaded from `after/plugin/extensions.vim` when the Vim has them:
+
+| Package   | Adds |
+| --------- | ---- |
+| `comment` | `gc{motion}`, `gcc` (line) and `gC` (to the end of the line) toggle comments; `ic` / `ac` text objects in comments |
+| `matchit` | `%` also jumps between `if` / `else` / `endif`, HTML tags and similar pairs |
+| `hlyank`  | briefly highlights the text just yanked (`g:hlyank_duration`, in ms) |
+
+`comment` exists since Vim 9.1. An older Vim loads `vim-commentary`
+instead, an `opt` package with the same `gc` / `gcc` keys.
 
 #### Indentation: `vim-sleuth`
 
