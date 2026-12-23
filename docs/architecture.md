@@ -536,9 +536,24 @@ already shows the buffer.
 | `<leader>fg`  | `:Rg`      | a line matching an `rg` search in the project |
 | `<leader>fl`  | `:BLines`  | a line in the current buffer |
 | `<leader>fh`  | `:History` | a recently opened file |
+| `<leader>ft`  | buffer tags | a symbol (function, class, heading, ...) of the current file, from Universal Ctags |
 
 The other fzf.vim commands (`:GFiles`, `:Commits`, `:Maps`, `:Helptags`,
 ...) have no key.
+
+`<leader>ft` is the outline for files without a language server (with
+one, `gs` lists the same from the server). It needs
+[Universal Ctags](https://ctags.io/): `port install universal-ctags`,
+`brew install universal-ctags`, `apt install universal-ctags`,
+`pkg install universal-ctags`, `winget install UniversalCtags.Ctags`.
+Exuberant Ctags (unmaintained since 2009) and the BSD `ctags` of macOS
+are not used: on first use the key looks for `uctags` (the FreeBSD
+name), then `ctags`, and takes the first whose `--version` says
+Universal Ctags. It calls `fzf#vim#buffer_tags()` with that program
+because `:BTags` always runs a plain `ctags`. The command has no `2>`
+redirection (it uses `--quiet` instead), since Vim may run it through
+tcsh. Project-wide `:Tags` has no key: it writes a `tags` file into
+the project, which no global gitignore covers here.
 
 To change every match of a search, send the matches to the quickfix
 list and edit them there: in `:Rg`, `Alt-a` selects all and `Enter`

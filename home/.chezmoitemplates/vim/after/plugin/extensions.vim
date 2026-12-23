@@ -267,6 +267,45 @@ if s:HasAnyPack('fzf') && s:HasAnyPack('fzf.vim') && executable('fzf')
   nnoremap <silent> <leader>fg :Rg<cr>
   nnoremap <silent> <leader>fl :BLines<cr>
   nnoremap <silent> <leader>fh :History<cr>
+
+  " The current file's symbols (functions, classes, headings, ...) from
+  " Universal Ctags, for files without a language server (with one, gs
+  " does the same).  fzf.vim's :BTags runs a plain `ctags`, which is
+  " BSD ctags on macOS and has another name on FreeBSD (uctags), so the
+  " program is looked up here on first use: no start-up cost.
+  function! s:UniversalCtags() abort
+    if !exists('s:ctags')
+      let s:ctags = ''
+      for l:name in ['uctags', 'ctags']
+        if executable(l:name)
+              \ && system(shellescape(l:name) . ' --version') =~# 'Universal Ctags'
+          let s:ctags = l:name
+          break
+        endif
+      endfor
+    endif
+    return s:ctags
+  endfunction
+
+  function! s:BufferTags() abort
+    let l:ctags = s:UniversalCtags()
+    if empty(l:ctags)
+      echohl ErrorMsg
+      echomsg 'Universal Ctags not found (ctags --version must say so)'
+      echohl None
+      return
+    endif
+    " --sort=no keeps the order of the file.  No 2> redirection: Vim may
+    " run the command with tcsh, which reads `2>` as an argument plus a
+    " redirection of the output.  The tag commands are only used when a
+    " spec follows them, so pass the one :BTags uses.
+    call fzf#vim#buffer_tags('',
+          \ [printf('%s --quiet -f - --sort=no --excmd=number %s',
+          \   shellescape(l:ctags), fzf#shellescape(expand('%')))],
+          \ fzf#vim#with_preview({'placeholder': '{2}:{3..}'}))
+  endfunction
+
+  nnoremap <silent> <leader>ft :call <SID>BufferTags()<cr>
 endif
 
 " ----------------------------------------------------------------------------

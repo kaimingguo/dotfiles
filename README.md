@@ -134,6 +134,10 @@ stages one).
 [fzf.vim](https://github.com/junegunn/fzf.vim) picks files (`Ctrl-p`),
 buffers (`<leader>b`) and `rg` matches (`<leader>fg`) with fzf, using
 the same fzf settings as the shells; it needs `fzf` on the `PATH`.
+`<leader>ft` picks a symbol of the current file, an outline for files
+without a language server; it needs
+[Universal Ctags](https://ctags.io/) (`universal-ctags` in most
+package managers).
 
 [Vimwiki](https://github.com/vimwiki/vimwiki) is included for notes and
 a diary: `<leader>ww` opens the wiki (`~/vimwiki` unless
