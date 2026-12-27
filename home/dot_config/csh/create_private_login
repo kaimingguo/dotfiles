@@ -9,6 +9,9 @@ onintr -
 #setenv ANDROID_HOME "$home/Android/sdk"
 #setenv ANDROID_NDK "$ANDROID_HOME/ndk/27.0.12077973"
 #setenv JAVA_HOME /usr/local/openjdk21
+# macOS: the JDK chosen by version, wherever it is installed
+#setenv JAVA_HOME "`/usr/libexec/java_home -v 17`"
+#setenv DOCKER_HOST "unix://`podman machine inspect --format '{{.ConnectionInfo.PodmanSocket.Path}}'`"
 
 
 # ---------------------------------------------------------------------------

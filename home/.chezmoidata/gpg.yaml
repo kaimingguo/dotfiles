@@ -2,3 +2,8 @@
 gpg:
   windows:
     - C:/Program Files/GnuPG/bin/gpg.exe
+
+  # pinentry-mac outside the PATH: MacPorts keeps it inside an app bundle
+  pinentryMac:
+    darwin:
+      - /Applications/MacPorts/pinentry-mac.app/Contents/MacOS/pinentry-mac

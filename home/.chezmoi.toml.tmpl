@@ -46,3 +46,5 @@
     runtime = {{ $runtime | quote }}
     ephemeral = {{ $ephemeral }}
     headless = {{ $headless }}
+    # SSH keys on a YubiKey through gpg-agent (macOS); kept when re-initialised
+    gpgSshSupport = {{ dig "gpgSshSupport" false . }}

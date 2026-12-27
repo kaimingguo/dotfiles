@@ -257,10 +257,13 @@ Things to know before editing:
   settings (SDK locations, API tokens). It is created once from
   `create_private_login` with mode `0600` and never overwritten, so
   later edits to the seed do not reach existing machines.
-- `.cshrc` runs before `.login`. In a login shell, variables exported
-  from `~/.config/csh/login` (for example `ANDROID_HOME`) are therefore
-  not yet set when `20-paths.csh` runs; they only take effect in shells
-  started from that login shell.
+- `.cshrc` runs before `.login`, so in a login shell the variables
+  exported from `~/.config/csh/login` (for example `ANDROID_HOME` or
+  `JAVA_HOME`) are not yet set when `20-paths.csh` first runs.
+  `dot_login` therefore sources `20-paths.csh` again right after
+  `~/.config/csh/login`. The snippet skips directories already on the
+  `path` and moves `~/bin` and `~/.local/bin` back to the front, so the
+  second run only adds what is new.
 - `20-paths.csh` runs for non-interactive shells as well. Keep it free
   of output and avoid forking where possible. The other snippets start
   with `if (! $?prompt ) goto end` and do nothing in scripts.
@@ -323,11 +326,21 @@ folders are not managed.
 ### GnuPG: `private_dot_gnupg/`
 
 `~/.gnupg` is not managed on Windows, where Gpg4win keeps its own
-configuration. `gpg-agent.conf.tmpl` renders `~/.gnupg/gpg-agent.conf`. On macOS, when
-`pinentry-mac` is on the `PATH` at apply time, it sets
-`pinentry-program` to that binary so passphrase prompts use the native
-dialog. On every other machine it renders empty and no file is written,
+configuration. `gpg-agent.conf.tmpl` renders `~/.gnupg/gpg-agent.conf`. On macOS it sets
+`pinentry-program` to `pinentry-mac` so passphrase prompts use the
+native dialog. The binary is looked up on the `PATH` at apply time,
+then at the paths listed under `gpg.pinentryMac.darwin` in
+`.chezmoidata/gpg.yaml`: MacPorts installs it inside
+`/Applications/MacPorts/pinentry-mac.app`, which is not on the
+`PATH`. On every other machine it renders empty and no file is written,
 leaving gpg-agent on its defaults.
+
+`enable-ssh-support` is added on macOS when the machine's chezmoi data
+sets `gpgSshSupport = true` (under `[data]` in
+`~/.config/chezmoi/chezmoi.toml`), for SSH keys kept on a YubiKey. The
+shells route SSH through gpg-agent only when `SSH_AUTH_SOCK` is unset,
+and macOS sets it to the system agent, so such a machine also sets
+`SSH_AUTH_SOCK` in `~/.config/csh/login`.
 
 The path is resolved when chezmoi applies, not when gpg-agent starts.
 After installing `pinentry-mac`, run `chezmoi apply` and restart the

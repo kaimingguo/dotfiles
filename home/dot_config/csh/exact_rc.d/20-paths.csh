@@ -78,10 +78,15 @@ if ( -e "$home/.cargo/env.tcsh" ) then
 	source "$home/.cargo/env.tcsh"
 endif
 
-# User private bins last so they take precedence (prepended).
+# User private bins last so they take precedence: moved to the front even
+# when already present, since ~/.login runs this file a second time.
 foreach _user_bin ( "$home/bin" "$home/.local/bin" )
-	if ( -d "${_user_bin}" && " $path " !~ *" ${_user_bin} "* ) then
-		set path = ( "${_user_bin}" $path:q )
+	if ( -d "${_user_bin}" ) then
+		set _rest = ()
+		foreach _dir ( $path:q )
+			if ( "${_dir}" != "${_user_bin}" ) set _rest = ( $_rest:q "${_dir}" )
+		end
+		set path = ( "${_user_bin}" $_rest:q )
 	endif
 end
-unset _user_bin
+unset _user_bin _rest _dir

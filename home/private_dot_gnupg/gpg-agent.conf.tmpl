@@ -1,4 +1,18 @@
-{{- $pinentryMac := lookPath "pinentry-mac" -}}
-{{- if and (eq .chezmoi.os "darwin") $pinentryMac }}
+{{- if eq .chezmoi.os "darwin" -}}
+{{-   $pinentryMac := lookPath "pinentry-mac" -}}
+{{-   if not $pinentryMac -}}
+{{-     range .gpg.pinentryMac.darwin -}}
+{{-       if and (not $pinentryMac) (stat .) -}}
+{{-         $pinentryMac = . -}}
+{{-       end -}}
+{{-     end -}}
+{{-   end -}}
+{{-   if $pinentryMac -}}
 pinentry-program {{ $pinentryMac }}
-{{- end }}
+{{    end -}}
+{{- /* Opt in per machine (SSH keys on a YubiKey): gpgSshSupport = true
+         under [data] in ~/.config/chezmoi/chezmoi.toml */ -}}
+{{-   if dig "gpgSshSupport" false . -}}
+enable-ssh-support
+{{    end -}}
+{{- end -}}
