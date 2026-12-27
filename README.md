@@ -94,7 +94,9 @@ Vim: in a tmux pane when Vim runs inside tmux, otherwise in a
 conversation; `:Claude new` starts a new one and `:Claude resume` picks
 one. `<leader>aa` sends the current file, or the selected lines, to the
 agent. Files the agent changes are reloaded when you return to Vim's
-pane (tmux `focus-events`) or window.
+pane (tmux `focus-events`) or window. In tmux, Shift+Enter inserts a
+newline in the agent's prompt and its notifications reach the
+terminal (`extended-keys`, `allow-passthrough`).
 
 `:Gist` shares the buffer, or the selected lines with `:'<,'>Gist`, as
 a secret GitHub gist through the [GitHub CLI](https://cli.github.com/)

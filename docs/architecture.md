@@ -656,6 +656,15 @@ In the `:terminal` window `Esc` and `Ctrl-c` go to the agent (`Esc`
 interrupts Claude Code), overriding the global terminal mappings; leave
 Terminal mode with `Ctrl-\ Ctrl-n` and change window with `Ctrl-w`.
 
+In tmux the agent's pane is titled with the agent's name, shown in the
+pane borders of its window (`pane-border-status top`; the agent may
+change the title itself). If the agent exits with an error, the pane
+stays open with its message (`remain-on-exit failed-key` on tmux 3.8,
+where any key closes it; `failed` on 3.3, closed with `prefix x`).
+These options are set in the same tmux command sequence as the split,
+so an agent that fails at once is still caught, and `<leader>aa`
+starts a new agent instead of typing into a dead pane.
+
 Files an agent changes are reloaded in Vim (`plugin/autocmds.vim`):
 `'autoread'` reloads an unmodified buffer whenever Vim runs
 `:checktime`, which it does on `FocusGained`, `BufEnter`, `WinEnter`
@@ -674,6 +683,18 @@ and `%if`. Notable parts:
 - `focus-events` is on: programs in a pane learn when the pane gains or
   loses the focus. Vim uses it to reload files an agent in another
   pane has changed (see "Coding agents").
+- On tmux 3.2 or newer `extended-keys` is on, with the `extkeys`
+  feature for `xterm*` terminals, so Shift+Enter reaches the agent CLIs
+  as its own key (a newline instead of sending the prompt). It assumes
+  the outer terminal's `TERM` starts with `xterm`. Run Claude Code's
+  `/terminal-setup` outside tmux.
+- `allow-passthrough` lets the agents' notification and progress escape
+  sequences through to the outer terminal: `all` (also from hidden
+  panes) on tmux 3.4 or newer, `on` on 3.3. It also lets anything in a
+  pane, a remote shell included, send escape sequences to the outer
+  terminal.
+- Bells are dropped (`bell-action none`), so an agent that signals with
+  a bell leaves no mark on its window.
 - `prefix |` and `prefix -` split in the current pane's directory;
   `prefix h/j/k/l` select panes and `prefix H/J/K/L` resize them.
 - Copy goes to the system clipboard through OSC 52 and, when available,

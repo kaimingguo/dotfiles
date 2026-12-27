@@ -136,7 +136,7 @@ function! s:Start(name, position, cmd) abort
     let [l:err, l:out] = s:Tmux(['split-window', l:right ? '-h' : '-v',
           \ '-l', s:Size() . '%', '-c', l:cwd, '-P', '-F', '#{pane_id}']
           \ + (empty($TMUX_PANE) ? [] : ['-t', $TMUX_PANE])
-          \ + [l:cmd])
+          \ + [l:cmd] + s:TmuxPaneSetup(a:name))
     if l:err
       call s:Error('tmux: ' . l:out)
       return 0
@@ -163,12 +163,39 @@ function! s:Start(name, position, cmd) abort
   return 1
 endfunction
 
+" tmux commands that run right after split-window, on the new pane (a
+" command sequence targets the pane it created).  They name the pane in
+" the pane borders of its window (the agent may replace the title with
+" its own), and keep the pane open when the agent exits with an error so
+" the message stays readable: with failed-key (tmux 3.8) any key then
+" closes it, with failed (3.3) prefix x does.  Set in the same sequence,
+" because an agent that fails at once would otherwise be gone first.
+function! s:TmuxPaneSetup(name) abort
+  if !exists('s:tmux_version')
+    let s:tmux_version = str2float(matchstr(
+          \ s:Tmux(['display-message', '-p', '#{version}'])[1], '\d\+\.\d\+'))
+  endif
+  let l:cmds = [';', 'select-pane', '-T', a:name]
+  if s:tmux_version >= 2.3
+    let l:cmds += [';', 'set-option', '-w', 'pane-border-status', 'top']
+  endif
+  if s:tmux_version >= 3.8
+    let l:cmds += [';', 'set-option', '-p', 'remain-on-exit', 'failed-key']
+  elseif s:tmux_version >= 3.3
+    let l:cmds += [';', 'set-option', '-p', 'remain-on-exit', 'failed']
+  endif
+  return l:cmds
+endfunction
+
 " Is the session agent a:name last opened still running?
 function! s:Alive(name) abort
   let l:s = get(s:sessions, a:name, {})
   if has_key(l:s, 'tmux')
-    return s:InTmux()
-          \ && !s:Tmux(['display-message', '-p', '-t', l:s.tmux, ''])[0]
+    " A pane kept open after its agent failed exists but is dead
+    let [l:err, l:dead] = s:InTmux()
+          \ ? s:Tmux(['display-message', '-p', '-t', l:s.tmux, '#{pane_dead}'])
+          \ : [1, '']
+    return !l:err && l:dead !=# '1'
   elseif has_key(l:s, 'buf')
     return bufexists(l:s.buf) && term_getstatus(l:s.buf) =~# 'running'
   endif
