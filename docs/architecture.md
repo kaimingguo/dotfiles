@@ -619,7 +619,8 @@ LSP completion. Both use the same insert-mode keys instead:
 
 #### Coding agents: `autoload/agent.vim`
 
-`:Claude` and `:Codex` run Claude Code or Codex beside the editor. This
+`:Claude`, `:Codex` and `:Agy` run Claude Code, Codex or agy
+(Antigravity) beside the editor. This
 is the repository's own code, not a package. Inside tmux the agent gets
 a new tmux pane split from Vim's pane; outside tmux it runs in a Vim
 `:terminal` window. Either way it starts in Vim's current directory.
@@ -630,6 +631,7 @@ a new tmux pane split from Vim's pane; outside tmux it runs in a Vim
 | `:Claude new [args]`  | `claude`: a new conversation |
 | `:Claude resume [args]` | `claude --resume`: pick a conversation |
 | `:Codex ...`          | the same with `codex resume --last`, `codex` and `codex resume` |
+| `:Agy ...`            | the same with `agy --continue` and `agy`; `:Agy resume ID` runs `agy --resume ID` (agy has no picker; `agy conversations list` shows the IDs) |
 
 Further arguments go to the agent as typed (`:Claude new --model opus`).
 "No conversation" is detected only by the exit status: when
@@ -647,11 +649,20 @@ Placement, from `~/.vim_profile` or `~/.vim_after`:
 | -------------------- | ------ |
 | `<leader>ac` `<leader>aC` | `:Claude`, `:Claude new` |
 | `<leader>ax` `<leader>aX` | `:Codex`, `:Codex new` |
+| `<leader>ag` `<leader>aG` | `:Agy`, `:Agy new` |
 | `<leader>aa`         | type `@file` (or `@file#L10-20` for the selected lines in visual mode) into the agent used last, starting it if needed |
 
 In the `:terminal` window `Esc` and `Ctrl-c` go to the agent (`Esc`
 interrupts Claude Code), overriding the global terminal mappings; leave
 Terminal mode with `Ctrl-\ Ctrl-n` and change window with `Ctrl-w`.
+
+Files an agent changes are reloaded in Vim (`plugin/autocmds.vim`):
+`'autoread'` reloads an unmodified buffer whenever Vim runs
+`:checktime`, which it does on `FocusGained`, `BufEnter`, `WinEnter`
+and `CursorHold`, and a message names the reloaded file. Inside tmux,
+`FocusGained` comes from tmux's `focus-events` (see below), so going
+back to Vim's pane is enough; with a `:terminal` agent, entering Vim's
+window is. A buffer with unsaved changes is not reloaded: Vim asks.
 
 ### tmux: `dot_tmux.conf`
 
@@ -660,6 +671,9 @@ and `%if`. Notable parts:
 
 - Prefix stays `Ctrl-b`; windows and panes are numbered from 1; vi keys
   in copy mode; mouse on.
+- `focus-events` is on: programs in a pane learn when the pane gains or
+  loses the focus. Vim uses it to reload files an agent in another
+  pane has changed (see "Coding agents").
 - `prefix |` and `prefix -` split in the current pane's directory;
   `prefix h/j/k/l` select panes and `prefix H/J/K/L` resize them.
 - Copy goes to the system clipboard through OSC 52 and, when available,

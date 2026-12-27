@@ -19,6 +19,17 @@ if has('autocmd')
 
     " Leave paste mode when leaving insert mode
     autocmd InsertLeave * set nopaste
+
+    " Pick up files changed outside Vim, for example by an agent CLI in
+    " another tmux pane or a :terminal window.  'autoread' reloads an
+    " unmodified buffer, but only when Vim checks: on getting the focus
+    " back (FocusGained, which needs tmux's focus-events), on entering a
+    " window or buffer, and when idle.  Not in the command-line window,
+    " where :checktime is not allowed.
+    autocmd FocusGained,BufEnter,WinEnter,CursorHold *
+          \ if getcmdwintype() ==# '' | checktime | endif
+    autocmd FileChangedShellPost *
+          \ echomsg 'Reloaded ' . expand('<afile>:~:.') . ': changed on disk'
   augroup END
 endif
 

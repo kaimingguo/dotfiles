@@ -7,7 +7,7 @@ set cpo&vim
 " vint: +ProhibitAbbreviationOption
 
 ""
-" Coding agents (Claude Code, Codex) beside the editor.
+" Coding agents (Claude Code, Codex, agy) beside the editor.
 "
 " Inside tmux an agent opens in a new tmux pane next to Vim's pane;
 " elsewhere in a Vim :terminal window.  Settings, read on every call so
@@ -23,10 +23,13 @@ let s:sessions = get(s:, 'sessions', {})
 let s:last = get(s:, 'last', 'claude')
 
 " Arguments that continue the latest conversation in the current
-" directory, or let the user pick one.
+" directory, or let the user pick one.  agy has no picker: its --resume
+" needs a conversation ID (`agy conversations list` shows them).
 let s:session_args = {
       \ 'claude': {'continue': '--continue', 'resume': '--resume'},
       \ 'codex': {'continue': 'resume --last', 'resume': 'resume'},
+      \ 'agy': {'continue': '--continue', 'resume': '--resume',
+      \         'resume_needs_id': 1},
       \ }
 
 function! s:Error(msg) abort
@@ -84,6 +87,11 @@ function! agent#Command(name, bang, args) abort
   if l:word ==# 'new'
     return agent#Open(a:name, l:pos, l:rest)
   elseif l:word ==# 'resume'
+    if get(s:session_args[a:name], 'resume_needs_id') && empty(l:rest)
+      call s:Error(a:name . ' resume needs a conversation ID; '
+            \ . 'list them with: ' . a:name . ' conversations list')
+      return 0
+    endif
     return agent#Open(a:name, l:pos,
           \ s:Join(s:session_args[a:name].resume, l:rest))
   endif

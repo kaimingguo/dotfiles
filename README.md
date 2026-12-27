@@ -87,12 +87,14 @@ let g:ai_assistant = 'copilot'   " or 'llama', or 'none'
 Suggestions are accepted with `Ctrl-l` (whole suggestion) or `Ctrl-j`
 (current line); `Tab` stays with the completion menu.
 
-`:Claude` and `:Codex` open Claude Code or Codex beside Vim: in a tmux
-pane when Vim runs inside tmux, otherwise in a `:terminal` window, on
-the right (or at the bottom with `let g:agent_position = 'bottom'`).
-They continue the latest conversation; `:Claude new` starts a new one
-and `:Claude resume` picks one. `<leader>aa` sends the current file, or
-the selected lines, to the agent.
+`:Claude`, `:Codex` and `:Agy` open Claude Code, Codex or agy beside
+Vim: in a tmux pane when Vim runs inside tmux, otherwise in a
+`:terminal` window, on the right (or at the bottom with
+`let g:agent_position = 'bottom'`). They continue the latest
+conversation; `:Claude new` starts a new one and `:Claude resume` picks
+one. `<leader>aa` sends the current file, or the selected lines, to the
+agent. Files the agent changes are reloaded when you return to Vim's
+pane (tmux `focus-events`) or window.
 
 `:Gist` shares the buffer, or the selected lines with `:'<,'>Gist`, as
 a secret GitHub gist through the [GitHub CLI](https://cli.github.com/)

@@ -18,6 +18,9 @@ command! -bang -nargs=* -complete=customlist,agent#Complete Claude
       \ call agent#Command('claude', <bang>0, <q-args>)
 command! -bang -nargs=* -complete=customlist,agent#Complete Codex
       \ call agent#Command('codex', <bang>0, <q-args>)
+" agy (Antigravity): `:Agy resume ID`, as agy has no conversation picker
+command! -bang -nargs=* -complete=customlist,agent#Complete Agy
+      \ call agent#Command('agy', <bang>0, <q-args>)
 
 " Share the buffer, or a range of it, as a GitHub gist through the gh CLI
 " (which keeps its token in the system keyring):

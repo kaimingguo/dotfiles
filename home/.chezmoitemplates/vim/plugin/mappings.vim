@@ -119,6 +119,8 @@ nnoremap <silent> <leader>ac :Claude<cr>
 nnoremap <silent> <leader>aC :Claude new<cr>
 nnoremap <silent> <leader>ax :Codex<cr>
 nnoremap <silent> <leader>aX :Codex new<cr>
+nnoremap <silent> <leader>ag :Agy<cr>
+nnoremap <silent> <leader>aG :Agy new<cr>
 nnoremap <silent> <leader>aa :<C-u>call agent#Add('', 0, 0, 0)<cr>
 xnoremap <silent> <leader>aa :<C-u>call agent#Add('', 1, line("'<"), line("'>"))<cr>
 
