@@ -120,7 +120,9 @@ chezmoi execute-template < FILE.csh.tmpl | tcsh -fn /dev/stdin
 ## Commits
 
 Write commit messages in English, following
-[.copilot-commit-message-instructions.md](.copilot-commit-message-instructions.md):
-a capitalized imperative summary of 72 characters or less, a blank line,
-then an optional body wrapped at 72 characters. Do not use Conventional
-Commits prefixes (`feat:`, `fix:`, ...). Commit only when asked.
+[.github/instructions/commit-message-instructions.md](.github/instructions/commit-message-instructions.md):
+a capitalized imperative summary of 72 characters or less, then an
+optional body wrapped at 72 characters, then an optional footer of
+`Token: value` trailers (`Fixes: #123`, `Co-Authored-By: ...`), each
+part separated by a blank line. Do not use Conventional Commits
+prefixes (`feat:`, `fix:`, ...). Commit only when asked.
