@@ -1,6 +1,13 @@
 # dotfiles
 
 [![GitHub last commit](https://img.shields.io/github/last-commit/kaimingguo/dotfiles?color=purple&style=for-the-badge)](https://github.com/kaimingguo/dotfiles/commits/main "Commit History")
+[![License](https://img.shields.io/github/license/kaimingguo/dotfiles?color=blue&style=for-the-badge)](LICENSE "BSD 3-Clause License")
+[![chezmoi](https://img.shields.io/badge/chezmoi-2.50.0%2B-teal?style=for-the-badge)](https://www.chezmoi.io/ "Requires chezmoi 2.50.0 or newer")
+[![macOS](https://img.shields.io/badge/macOS-000000?style=for-the-badge&logo=apple)](https://github.com/kaimingguo/dotfiles/wiki/Host-macOS "macOS setup")
+[![WSL](https://img.shields.io/badge/WSL-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/kaimingguo/dotfiles/wiki/Host-Windows "Windows setup (WSL)")
+[![Debian](https://img.shields.io/badge/Debian-A81D33?style=for-the-badge&logo=debian)](https://github.com/kaimingguo/dotfiles/wiki/Host-Debian "Debian / Ubuntu setup")
+[![FreeBSD](https://img.shields.io/badge/FreeBSD-AB2B28?style=for-the-badge&logo=freebsd)](https://github.com/kaimingguo/dotfiles/wiki/Host-FreeBSD "FreeBSD setup")
+[![Windows](https://img.shields.io/badge/Windows-0078D6?style=for-the-badge)](https://github.com/kaimingguo/dotfiles/wiki/Host-Windows "Windows setup")
 
 My dotfiles, managed with [chezmoi](https://github.com/twpayne/chezmoi).
 
